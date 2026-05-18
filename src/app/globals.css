@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #F8FAFC;
+  --page-bg: #F0F2F5;
+  --surface: #F1F5F9;
+  --paper: #FFFFFF;
+  --border: #E2E8F0;
+  --border-2: #CBD5E1;
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --ink-3: #64748B;
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-light: #EFF6FF;
+  --success: #059669;
+  --warning: #D97706;
+  --danger: #DC2626;
+}
+
+html, body { height: 100%; }
+body {
+  background: var(--page-bg);
+  color: var(--ink);
+  font-family: var(--font-sans), "Noto Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono { font-family: var(--font-mono), 'JetBrains Mono', monospace; }
+.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3); }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+.tt-input { background: var(--paper); border: 1px solid var(--border); transition: all 150ms; }
+.tt-input:focus, .tt-input:focus-within { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+
+.btn-primary { background: var(--primary); color: var(--paper); transition: background 150ms; font-weight: 500; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-ghost { color: var(--ink-2); font-weight: 500; transition: all 150ms; }
+.btn-ghost:hover { background: var(--surface); color: var(--ink); }
+
+.row { transition: background 120ms; border-bottom: 1px solid var(--border); }
+.row:hover { background: var(--surface); }
+.row:last-child { border-bottom: 0; }
+
+.status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.status-pill.expired { background: #FEF2F2; color: var(--danger); }
+.status-pill.expiring { background: #FFFBEB; color: var(--warning); }
+.status-pill.current { background: #ECFDF5; color: var(--success); }
+
+@keyframes pulse-soft { 0%, 100% { opacity: 1 } 50% { opacity: 0.5 } }
+.pulse { animation: pulse-soft 2s ease-in-out infinite; }
+.fade-in { animation: fade 250ms ease-out; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.conf-bar { height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.conf-bar > div { height: 100%; border-radius: 2px; }
+
+.paper { background: var(--paper); box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+.archive-card { background: var(--paper); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+
+th { background: var(--bg); border-bottom: 1px solid var(--border); }
+.text-wrap-cell { max-width: 250px; white-space: normal; word-break: break-word; }

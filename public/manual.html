@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DMS — User Manual</title>
+    <style>
+      :root {
+        --bg: #f0f2f5;
+        --paper: #ffffff;
+        --surface: #f1f5f9;
+        --border: #e2e8f0;
+        --border-2: #cbd5e1;
+        --ink: #0f172a;
+        --ink-2: #334155;
+        --ink-3: #64748b;
+        --primary: #2563eb;
+        --primary-light: #eff6ff;
+        --success: #059669;
+        --warning: #d97706;
+        --danger: #dc2626;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        font-size: 15px;
+        line-height: 1.6;
+      }
+      .wrap { max-width: 920px; margin: 0 auto; padding: 32px 24px 80px; }
+      header.page {
+        background: var(--paper);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 28px 32px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      header.page .logo {
+        width: 56px;
+        height: 56px;
+        border-radius: 10px;
+        background: var(--primary);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 28px;
+      }
+      header.page h1 { margin: 0; font-size: 26px; letter-spacing: -0.01em; }
+      header.page .sub { color: var(--ink-3); font-size: 14px; margin-top: 4px; }
+
+      nav.toc {
+        background: var(--paper);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 20px 28px;
+        margin-bottom: 24px;
+      }
+      nav.toc h2 {
+        margin: 0 0 12px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-3);
+        font-weight: 600;
+      }
+      nav.toc ol { margin: 0; padding-left: 18px; columns: 2; column-gap: 28px; }
+      nav.toc li { padding: 2px 0; break-inside: avoid; }
+      nav.toc a { color: var(--ink-2); text-decoration: none; }
+      nav.toc a:hover { color: var(--primary); text-decoration: underline; }
+
+      main { display: flex; flex-direction: column; gap: 18px; }
+      section.card {
+        background: var(--paper);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 24px 32px;
+      }
+      section.card > h2 {
+        margin: 0 0 4px;
+        font-size: 20px;
+        letter-spacing: -0.01em;
+      }
+      section.card > .eyebrow {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-3);
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      section.card h3 {
+        margin: 24px 0 8px;
+        font-size: 16px;
+        letter-spacing: -0.005em;
+      }
+      section.card h4 {
+        margin: 16px 0 6px;
+        font-size: 14px;
+        color: var(--ink-2);
+      }
+      p { margin: 8px 0; }
+      ul, ol { margin: 8px 0; padding-left: 22px; }
+      li { margin: 4px 0; }
+      strong { color: var(--ink); }
+      a { color: var(--primary); }
+      code {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        background: var(--surface);
+        color: var(--ink-2);
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-size: 0.9em;
+      }
+      pre {
+        background: #0f172a;
+        color: #e2e8f0;
+        padding: 14px 16px;
+        border-radius: 6px;
+        overflow-x: auto;
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      pre code { background: transparent; color: inherit; padding: 0; }
+
+      table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+      th, td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      th { color: var(--ink-3); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+      tr:last-child td { border-bottom: 0; }
+
+      .pill {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--ink-2);
+        margin-right: 4px;
+      }
+      .pill.required { background: #fef2f2; color: var(--danger); }
+      .pill.optional { background: #ecfdf5; color: var(--success); }
+      .pill.recommended { background: var(--primary-light); color: var(--primary); }
+
+      .note, .warn {
+        border-left: 3px solid var(--primary);
+        background: var(--primary-light);
+        padding: 10px 14px;
+        margin: 12px 0;
+        border-radius: 0 6px 6px 0;
+        font-size: 14px;
+      }
+      .warn { border-left-color: var(--warning); background: #fffbeb; }
+
+      .kbd {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border-2);
+        border-bottom-width: 2px;
+        border-radius: 4px;
+        padding: 1px 6px;
+        color: var(--ink-2);
+      }
+
+      footer { margin-top: 32px; text-align: center; color: var(--ink-3); font-size: 13px; }
+
+      @media (max-width: 640px) {
+        .wrap { padding: 16px; }
+        header.page { padding: 18px; }
+        section.card { padding: 18px; }
+        nav.toc ol { columns: 1; }
+      }
+      @media print {
+        body { background: white; }
+        header.page, nav.toc, section.card { border: none; padding: 0 0 16px; }
+        nav.toc { page-break-after: always; }
+        section.card { break-inside: avoid-page; }
+        pre { background: #f1f5f9; color: #0f172a; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="page">
+        <div class="logo">D</div>
+        <div>
+          <h1>Document Management System — User Manual</h1>
+          <div class="sub">A self-hosted personal &amp; family document repository with AI extraction, an inbox review queue, and a learning loop.</div>
+        </div>
+      </header>
+
+      <nav class="toc">
+        <h2>Contents</h2>
+        <ol>
+          <li><a href="#overview">What this app is</a></li>
+          <li><a href="#concepts">Core concepts</a></li>
+          <li><a href="#setup">First-time setup</a></li>
+          <li><a href="#external">External services</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#telegram">Telegram bot</a></li>
+          <li><a href="#learning">Rules &amp; learning loop</a></li>
+          <li><a href="#ops">Operations &amp; maintenance</a></li>
+          <li><a href="#trouble">Troubleshooting</a></li>
+          <li><a href="#glossary">Glossary</a></li>
+        </ol>
+      </nav>
+
+      <main>
+        <section class="card" id="overview">
+          <div class="eyebrow">Section 0</div>
+          <h2>What this app is</h2>
+          <p>
+            DMS is a self-hosted document repository designed for a single household.
+            You drop files into a Google Drive "Inbox" folder (or send them through Telegram, or
+            upload them through the web UI), and the app automatically:
+          </p>
+          <ol>
+            <li>Reads the file with an AI (Gemini by default; an OpenAI-compatible model can be configured as fallback).</li>
+            <li>Extracts structured fields: name, type, owner, category, vendor, dates, amount, tags, expiry, and a full-text copy.</li>
+            <li>Renames the file and moves it to a "Processed" Drive folder.</li>
+            <li>Inserts a row in Postgres so you can search, filter, and edit it from the browser.</li>
+          </ol>
+          <p>
+            Newly imported documents land in the <strong>Inbox</strong>. You review the AI's
+            guess, correct anything wrong, and click <strong>Mark Processed</strong>. The diff
+            between the AI's first guess and your corrected values is captured so the AI can
+            propose new rules and improve over time.
+          </p>
+          <p>
+            Reminder emails go out before a document expires (passports, licences, registrations,
+            etc.). You can also chat with a Telegram bot to upload files on the go or to ask
+            free-text questions like <em>"give me the last Honda CRV service invoice."</em>
+          </p>
+        </section>
+
+        <section class="card" id="concepts">
+          <div class="eyebrow">Section 1</div>
+          <h2>Core concepts</h2>
+          <h3>The pipeline</h3>
+          <pre><code>Telegram | Web upload | Drive drop
+                  ↓
+        Drive "Inbox" folder
+                  ↓
+        Scan job (cron, default every 4h)
+                  ↓
+        AI extraction (Gemini → fallback if needed)
+                  ↓
+        Rename + move to "Processed" Drive folder
+                  ↓
+        Row inserted in documents (reviewed_at = NULL)
+                  ↓
+        You review in /documents?inbox=1
+                  ↓
+        Mark Processed → reviewed_at = NOW(),
+                          correction row captured</code></pre>
+
+          <h3>Inbox vs. Archive</h3>
+          <p>
+            The Inbox is just a filter on the documents table:
+            <code>reviewed_at IS NULL</code>. There is no separate table or folder. Clicking
+            <strong>Mark Processed</strong> sets the timestamp and the row leaves the inbox view.
+          </p>
+
+          <h3>Taxonomy</h3>
+          <p>
+            Document types (Receipt, Tax Invoice, …), Owners/Users (Sam, Sarah, family business name, …),
+            and Categories/Subcategories (Vehicle → Honda CRV, …) all live in the
+            <code>settings</code> row. They are editable in
+            <strong>System Settings → Taxonomy</strong> and are injected into the AI's prompt at
+            extraction time, so the AI knows what valid values look like for your household.
+          </p>
+
+          <h3>Extraction rules</h3>
+          <p>
+            Plain-English rules ("any payslip from Coles → owner Office PC Cleaning") that bias
+            the AI toward your conventions. Add them under <strong>System Settings →
+            Extraction rules</strong>, or send them via Telegram with
+            <code>add rule: …</code>.
+          </p>
+        </section>
+
+        <section class="card" id="setup">
+          <div class="eyebrow">Section 2</div>
+          <h2>First-time setup</h2>
+
+          <h3>Prerequisites</h3>
+          <ul>
+            <li>A Linux host (or any Docker-capable environment).</li>
+            <li><strong>Docker</strong> + <strong>Docker Compose v2</strong> installed.</li>
+            <li>~2 GB RAM, ~5 GB disk for Postgres + worker + web (small for personal use).</li>
+            <li>A Google account with access to Google Drive (for the document store).</li>
+            <li>A Gemini API key (free tier is enough for typical household volume).</li>
+          </ul>
+
+          <h3>Step 1 — Clone and configure</h3>
+          <pre><code>git clone &lt;repo&gt; dms
+cd dms
+cp .env.example .env
+$EDITOR .env</code></pre>
+          <p>Required env vars (see <a href="#env">Environment variables</a> below):</p>
+          <table>
+            <thead>
+              <tr><th>Var</th><th>Purpose</th><th>How to fill</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>POSTGRES_PASSWORD</code> <span class="pill required">required</span></td>
+                <td>Password for the local <code>dms</code> Postgres user.</td>
+                <td>Pick a random string — used only inside the Docker network.</td>
+              </tr>
+              <tr>
+                <td><code>APP_ENCRYPTION_KEY</code> <span class="pill required">required</span></td>
+                <td>32-byte key used to encrypt secrets stored in <code>settings</code> (SMTP password, AI API keys).</td>
+                <td>Run <code>openssl rand -hex 32</code> and paste the output.</td>
+              </tr>
+              <tr>
+                <td><code>GEMINI_API_KEY</code> <span class="pill optional">optional here</span></td>
+                <td>Fallback for when you haven't yet pasted it via the UI.</td>
+                <td>From <a href="https://aistudio.google.com/app/apikey">aistudio.google.com</a>.</td>
+              </tr>
+              <tr>
+                <td><code>GOOGLE_SERVICE_ACCOUNT_JSON</code> <span class="pill recommended">recommended</span></td>
+                <td>JSON credentials for the Drive service account (entire file content, single-quoted).</td>
+                <td>See <a href="#drive">Google Drive setup</a>.</td>
+              </tr>
+              <tr>
+                <td><code>TELEGRAM_BOT_TOKEN</code> <span class="pill optional">optional</span></td>
+                <td>Enables the Telegram ingestion + Q&amp;A bot.</td>
+                <td>From <a href="https://t.me/BotFather">@BotFather</a>.</td>
+              </tr>
+              <tr>
+                <td><code>TELEGRAM_ALLOWED_USER_IDS</code> <span class="pill optional">optional</span></td>
+                <td>Comma-separated allowlist of Telegram user IDs that may interact with the bot.</td>
+                <td>Get your numeric ID from <a href="https://t.me/userinfobot">@userinfobot</a>.</td>
+              </tr>
+              <tr>
+                <td><code>LOG_LEVEL</code></td>
+                <td>Pino log level.</td>
+                <td>Default <code>info</code>; use <code>debug</code> when tracing problems.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Step 2 — Build the image, start Postgres, run migrations</h3>
+          <pre><code>docker compose --env-file .env -f docker/docker-compose.yml build
+docker compose --env-file .env -f docker/docker-compose.yml up -d db
+docker compose --env-file .env -f docker/docker-compose.yml run --rm web npm run db:migrate
+docker compose --env-file .env -f docker/docker-compose.yml run --rm web npm run db:seed   # optional</code></pre>
+
+          <h3>Step 3 — Bring up web + worker</h3>
+          <pre><code>docker compose --env-file .env -f docker/docker-compose.yml up -d web worker
+# UI at http://localhost:3010</code></pre>
+          <p>
+            For production (e.g. exposing via Tailscale):
+            <code>docker compose -f docker/docker-compose.yml --profile prod-tailscale up -d</code>.
+          </p>
+
+          <h3>Step 4 — Configure inside the UI</h3>
+          <p>Open <a href="http://localhost:3010/settings">System Settings</a> and fill, top-to-bottom:</p>
+          <ol>
+            <li><strong>SMTP / Email</strong> — host, port, user, password, from address. Click <em>Send test</em> to verify.</li>
+            <li><strong>Primary AI provider</strong> — paste your Gemini API key, choose a model (start with <code>gemini-2.5-flash-lite</code>).</li>
+            <li><strong>Fallback AI provider</strong> (optional) — toggle on, point to an OpenAI-compatible endpoint (e.g. OpenRouter), paste a key, pick a model, choose which failure modes (<code>rate_limit</code>, <code>server_error</code>, <code>safety_block</code>, <code>low_confidence</code>) should trigger fallback.</li>
+            <li><strong>Reminder defaults</strong> — default reminder thresholds (e.g. <code>60, 14</code> days before expiry), per-owner email map, expiring window, timezone.</li>
+            <li><strong>Pipeline</strong> — paste the Drive Inbox folder ID and Drive Processed folder ID; set the scan cron expression. Click <em>Run scan now</em> to trigger an immediate scan once Drive is configured.</li>
+            <li><strong>Taxonomy</strong> — add/remove document types, owners, categories, and subcategories (e.g. add <em>Honda CRV</em> as a Vehicle subcategory).</li>
+            <li><strong>Extraction rules</strong> — start adding plain-English rules as you discover patterns the AI gets wrong.</li>
+          </ol>
+          <p>Each card has its own Save button — it saves only that card's fields.</p>
+        </section>
+
+        <section class="card" id="external">
+          <h2>External services — how to connect each</h2>
+
+          <h3>Gemini API key</h3>
+          <ol>
+            <li>Visit <a href="https://aistudio.google.com/app/apikey">aistudio.google.com/app/apikey</a> and sign in with the Google account you want to bill (free tier is generous for personal use).</li>
+            <li>Click <strong>Create API key</strong>.</li>
+            <li>Paste it into <strong>System Settings → Primary AI provider → API key</strong>. Or set the <code>GEMINI_API_KEY</code> env var.</li>
+            <li>Pick a model: <code>gemini-2.5-flash-lite</code> is cheapest and fast enough for receipts/invoices. Bump to <code>gemini-2.5-flash</code> for slightly better fidelity on dense documents.</li>
+          </ol>
+
+          <h3>OpenAI-compatible fallback (optional but recommended)</h3>
+          <p>
+            Used when Gemini rate-limits you, returns a server error, blocks on safety, or returns
+            confidence below 0.6. We've tested OpenRouter; any OpenAI-API-compatible endpoint
+            works.
+          </p>
+          <ol>
+            <li>Sign up at <a href="https://openrouter.ai">openrouter.ai</a> (or your provider of choice).</li>
+            <li>Generate an API key.</li>
+            <li>In Settings → Fallback AI provider, enable the toggle, set:
+              <ul>
+                <li>Base URL — e.g. <code>https://openrouter.ai/api/v1</code></li>
+                <li>API key — your provider key</li>
+                <li>Model — e.g. <code>anthropic/claude-3.5-sonnet</code> or <code>openai/gpt-4o-mini</code></li>
+                <li>Trigger on — tick at minimum <code>rate_limit</code>, <code>server_error</code>, <code>timeout</code>, and <code>low_confidence</code></li>
+              </ul>
+            </li>
+          </ol>
+
+          <h3 id="drive">Google Drive (service account)</h3>
+          <ol>
+            <li>Open the <a href="https://console.cloud.google.com">Google Cloud Console</a> and create (or pick) a project.</li>
+            <li>Enable the <strong>Google Drive API</strong> for the project.</li>
+            <li>Create a <strong>Service Account</strong> under <em>IAM &amp; Admin → Service Accounts</em>.</li>
+            <li>Click into the service account → <em>Keys</em> → <em>Add key → Create new key → JSON</em>. Download the JSON file.</li>
+            <li>
+              In Google Drive, create two folders:
+              <ul>
+                <li><strong>DMS Inbox</strong> — new uploads land here.</li>
+                <li><strong>DMS Processed</strong> — the scan job moves files here after extraction.</li>
+              </ul>
+            </li>
+            <li>Share both folders with the service account's email address (it ends in <code>@…iam.gserviceaccount.com</code>) with <strong>Editor</strong> permission.</li>
+            <li>Open each folder in the browser and copy the folder ID from the URL (the part after <code>/folders/</code>).</li>
+            <li>
+              In Settings → Pipeline, paste the two folder IDs.
+              <br />Then export the JSON contents as <code>GOOGLE_SERVICE_ACCOUNT_JSON</code> in <code>.env</code>:
+            </li>
+          </ol>
+          <pre><code>GOOGLE_SERVICE_ACCOUNT_JSON='&lt;the entire JSON content on one line&gt;'</code></pre>
+          <div class="warn">
+            <strong>Single-line JSON note.</strong> Docker Compose's <code>--env-file</code> doesn't handle multi-line values. Either paste the JSON on a single line (escape the newlines in <code>private_key</code> as <code>\n</code>) or mount the file via <code>GOOGLE_APPLICATION_CREDENTIALS</code> with a volume.
+          </div>
+
+          <h3>Telegram bot (optional)</h3>
+          <ol>
+            <li>Open Telegram and start a chat with <a href="https://t.me/BotFather">@BotFather</a>.</li>
+            <li>Send <code>/newbot</code> and follow the prompts. BotFather returns a token like <code>123456:ABC-DEF…</code>.</li>
+            <li>Copy that token into <code>.env</code> as <code>TELEGRAM_BOT_TOKEN</code>.</li>
+            <li>Get your own Telegram user ID from <a href="https://t.me/userinfobot">@userinfobot</a> (numeric).</li>
+            <li>Set <code>TELEGRAM_ALLOWED_USER_IDS=&lt;your-id&gt;[,other-ids…]</code>. Leaving this empty rejects everyone — a defensive default.</li>
+            <li>Restart the worker: <code>docker compose --env-file .env -f docker/docker-compose.yml up -d worker</code>.</li>
+            <li>Send <code>/start</code> to the bot. You'll see usage instructions.</li>
+          </ol>
+
+          <h3>SMTP (for reminder emails)</h3>
+          <p>
+            Use any SMTP host: Gmail (with an app password), Postmark, SES, Fastmail, Migadu, your
+            ISP, a self-hosted Postfix, etc. Fill the SMTP card in Settings and click
+            <strong>Send test</strong> with a real address to verify.
+          </p>
+          <div class="note">
+            For Gmail you'll need to enable 2FA and create an
+            <a href="https://myaccount.google.com/apppasswords">App Password</a> — your regular
+            password won't work over SMTP.
+          </div>
+        </section>
+
+        <section class="card" id="features">
+          <h2>Features</h2>
+
+          <h3>Document list (<code>/documents</code>)</h3>
+          <p>
+            The home page. Shows every document, paginated 150 rows at a time. State is entirely
+            URL-driven — every filter, sort, and page is bookmarkable.
+          </p>
+          <ul>
+            <li><strong>Search</strong> — substring match across doc name, vendor, filename, full-text, and tags. Debounced so typing doesn't reload the page on every keystroke.</li>
+            <li><strong>Filters</strong> — Type, Owner/User, Category, Status (Current/Expiring/Expired/No expiry). Multi-select dropdowns. Changing any filter resets you to page 1.</li>
+            <li><strong>Sort</strong> — click any of the underlined column headers (Document Name, Classification, Doc Date, Status, Confidence). Click again to toggle direction. Default is Doc Date descending.</li>
+            <li><strong>Pagination</strong> — <span class="kbd">← Prev</span> &nbsp; 1 &nbsp; 2 &nbsp; … &nbsp; <span class="kbd">Next →</span>. First/last/current page and one either side are always visible; the rest collapses to <em>…</em>. Prev/Next are disabled on the boundary pages. If you bookmark a page that no longer exists, you're redirected to the last valid page.</li>
+            <li><strong>Row click</strong> — opens the edit page. The <em>View</em> button on the right of each row opens the original PDF/image in Google Drive in a new tab.</li>
+            <li><strong>Low-confidence flag</strong> — a red alert circle next to the doc name when the AI's self-reported confidence was &lt; 0.80.</li>
+          </ul>
+
+          <h3>Inbox queue (<code>/documents?inbox=1</code>)</h3>
+          <p>
+            Filters the list to documents that haven't been reviewed yet
+            (<code>reviewed_at IS NULL</code>). The Inbox Queue tab in the top bar shows a count
+            badge — warning-coloured when &gt; 0.
+          </p>
+
+          <h3>Edit page (<code>/documents/[id]</code>)</h3>
+          <p>Five sections, top to bottom:</p>
+          <ol>
+            <li><strong>Document</strong> — name (required), Vendor/Issuer (autosuggests from past vendors), document number, amount, document date.</li>
+            <li><strong>Categorisation</strong> — type (multi), owner/user (multi), category, subcategory (filtered by category), tags (chip input with autosuggest from past tags).</li>
+            <li><strong>Expiry &amp; reminders</strong> — expiry date, reminder day thresholds. Live preview of "Reminders will be sent to: …" derived from the per-owner email map. Owners with no email mapped get a red warning.</li>
+            <li><strong>Notes</strong> — free-text scratchpad.</li>
+            <li><strong>Extracted text</strong> — collapsible raw AI output + confidence percentage.</li>
+          </ol>
+          <p>To the right (desktop) or below the form (mobile):</p>
+          <ul>
+            <li><strong>Source File panel</strong> — 100×100 thumbnail, "Open in Drive" button, Drive ID, original filename, renamed filename.</li>
+            <li><strong>Audit trail</strong> — created, edited, processed, expired-at, reminder-sent timestamps, AI provider/model used.</li>
+          </ul>
+
+          <h4>Footer buttons</h4>
+          <table>
+            <thead>
+              <tr><th>Button</th><th>When visible</th><th>Effect</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Delete</strong></td><td>Always</td><td>Deletes the row and any captured corrections (cascade). Asks for confirmation.</td></tr>
+              <tr><td><strong>Cancel</strong></td><td>Always</td><td>Returns to <code>/documents</code> without saving.</td></tr>
+              <tr><td><strong>Save (keep in inbox)</strong></td><td>Inbox docs</td><td>Saves edits but does <em>not</em> set <code>reviewed_at</code>. The doc stays in the inbox.</td></tr>
+              <tr><td><strong>Save</strong></td><td>Already-processed docs</td><td>Same save action, no inbox suffix in the label.</td></tr>
+              <tr><td style="color: var(--success); font-weight: 600">Mark Processed</td><td>Inbox docs</td><td>Saves edits, sets <code>reviewed_at = NOW()</code>, and captures a <em>correction</em> row capturing the diff between the AI's first guess and your final values. Redirects back to the Inbox.</td></tr>
+            </tbody>
+          </table>
+
+          <h3>Settings</h3>
+          <p>Seven sections, each with its own Save button:</p>
+          <ol>
+            <li><strong>SMTP / Email</strong> — outbound mail config + a "Send test" helper.</li>
+            <li><strong>Primary AI provider</strong> — Gemini key + model picker.</li>
+            <li><strong>Fallback AI provider</strong> — enable toggle, OpenAI-compatible endpoint, model, key, trigger-on checkboxes.</li>
+            <li><strong>Reminder defaults</strong> — default reminder schedule, per-owner email map, expiring window, timezone.</li>
+            <li><strong>Pipeline</strong> — Drive folder IDs + scan cron + "Run scan now" button.</li>
+            <li><strong>Taxonomy</strong> — manage doc types, owners/users, and categories/subcategories. Changes apply immediately to dropdowns and to the AI prompt.</li>
+            <li><strong>Extraction rules</strong> — list, add, delete user rules. Pending AI suggestions appear here too with Approve / Reject buttons. Manual "Synthesize from corrections" button at the bottom.</li>
+          </ol>
+        </section>
+
+        <section class="card" id="telegram">
+          <h2>Telegram bot</h2>
+          <p>
+            Once <code>TELEGRAM_BOT_TOKEN</code> + <code>TELEGRAM_ALLOWED_USER_IDS</code> are set
+            and the worker is running, you can drive the app from your phone.
+          </p>
+
+          <h3>Uploading documents</h3>
+          <p>Send any <strong>document</strong> or <strong>photo</strong>. The bot:</p>
+          <ol>
+            <li>Downloads the file from Telegram.</li>
+            <li>Uploads it to your Drive Inbox folder.</li>
+            <li>Persists any caption-derived overrides keyed by the new Drive file ID.</li>
+            <li>Replies with confirmation, the applied overrides, and any caption keys it had to ignore.</li>
+          </ol>
+          <p>The next scan-job run (or a manual "Run scan now") picks it up.</p>
+
+          <h3>Caption overrides</h3>
+          <p>Attach a caption when sending the file. Comma-separated <code>key: value</code> pairs:</p>
+          <table>
+            <thead><tr><th>Key (aliases)</th><th>Effect</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td><code>user</code>, <code>owner</code></td><td>Forces owner. Multi-value via <code>/</code> or <code>;</code>.</td><td><code>user: Sam</code></td></tr>
+              <tr><td><code>category</code></td><td>Forces category (must be in Taxonomy).</td><td><code>category: Vehicle</code></td></tr>
+              <tr><td><code>subcategory</code></td><td>Forces subcategory (validated against the chosen category).</td><td><code>subcategory: Honda CRV</code></td></tr>
+              <tr><td><code>type</code>, <code>doc_type</code></td><td>Forces document type(s).</td><td><code>type: Receipt</code></td></tr>
+              <tr><td><code>tags</code>, <code>tag</code></td><td>Adds tags (unioned with what the AI extracts).</td><td><code>tags: honda/crv</code></td></tr>
+              <tr><td><code>vendor</code>, <code>issuer</code></td><td>Forces vendor/issuer.</td><td><code>vendor: Bunnings</code></td></tr>
+              <tr><td><code>notes</code></td><td>Sets free-text notes.</td><td><code>notes: rear tyre replacement</code></td></tr>
+            </tbody>
+          </table>
+          <p>Unknown keys or invalid values (e.g. an owner not in your taxonomy) are dropped silently — the bot's reply lists them so you can spot typos.</p>
+
+          <h3>Adding rules</h3>
+          <p>Send a text message starting with <code>add rule:</code> followed by the prose rule:</p>
+          <pre><code>add rule: any payslip from Coles → owner Office PC Cleaning</code></pre>
+          <p>The bot inserts an active rule and replies with the new rule id.</p>
+
+          <h3>Q&amp;A</h3>
+          <p>Send any other text message. The bot calls Gemini with a <code>search_documents</code> tool; Gemini picks filters from the question (free-text, category, owner, vendor, date range) and runs them against Postgres. The reply contains the top match's name, date, and Drive link, plus a list of secondary matches.</p>
+          <p>Examples:</p>
+          <ul>
+            <li><em>last Honda CRV service invoice</em></li>
+            <li><em>show me the most recent electricity bill</em></li>
+            <li><em>passport documents for Sam</em></li>
+          </ul>
+        </section>
+
+        <section class="card" id="learning">
+          <h2>Rules &amp; learning loop</h2>
+
+          <h3>How rules are applied</h3>
+          <p>
+            At extraction time, the app fetches the top 50 active rules (most recent first) and
+            injects them into the Gemini system prompt, along with the taxonomy and a rolling
+            "lessons digest" (see below). Gemini sees something like:
+          </p>
+          <pre><code>User-defined rules (apply when matching):
+1. any payslip from Coles → owner Office PC Cleaning
+2. any document mentioning Honda CRV → subcategory Honda CRV
+3. …</code></pre>
+
+          <h3>Synthesizing new rules from your corrections</h3>
+          <p>
+            Whenever you click <strong>Mark Processed</strong> on an inbox doc, the diff between
+            the AI's initial extraction and your final values is captured in
+            <code>extraction_corrections</code>. Over time these form a corpus.
+          </p>
+          <p>
+            Click <strong>Synthesize from corrections</strong> in the Extraction rules card.
+            The synthesis job:
+          </p>
+          <ol>
+            <li>Pulls up to 50 unsynthesized correction rows.</li>
+            <li>Asks Gemini to propose up to 10 new English-sentence rules that would have prevented those mistakes, plus a 150-word "lessons digest".</li>
+            <li>Inserts the proposed rules with <code>status='pending', source='ai'</code>.</li>
+            <li>Writes the digest to <code>settings.lessons_digest</code> (injected into all future extractions).</li>
+            <li>Marks the consumed corrections as synthesized so they aren't fed back in.</li>
+          </ol>
+
+          <h3>Approving suggestions</h3>
+          <p>
+            Pending rules appear below the active-rules list with <strong>Approve</strong> /
+            <strong>Reject</strong> buttons. Nothing AI-generated affects the prompt until you
+            approve it.
+          </p>
+        </section>
+
+        <section class="card" id="ops">
+          <h2>Operations &amp; maintenance</h2>
+
+          <h3>Logs</h3>
+          <pre><code>docker logs -f dms-web
+docker logs -f dms-worker
+docker logs -f dms-db</code></pre>
+          <p>
+            The web and worker both use Pino (JSON-line format). Set <code>LOG_LEVEL=debug</code>
+            for more detail when chasing a bug.
+          </p>
+
+          <h3>Database backups</h3>
+          <p>
+            Postgres data lives in the named Docker volume <code>dms-pgdata</code>. To back up:
+          </p>
+          <pre><code># dump to a file
+docker exec dms-db pg_dump -U dms dms &gt; dms-$(date +%Y%m%d).sql
+
+# restore
+cat backup.sql | docker exec -i dms-db psql -U dms -d dms</code></pre>
+          <p>
+            For production, bind-mount the data dir to <code>/srv/docker/dms/postgres</code> and
+            include it in your normal backup rotation.
+          </p>
+
+          <h3>Updating</h3>
+          <pre><code>git pull
+docker compose --env-file .env -f docker/docker-compose.yml build web
+docker compose --env-file .env -f docker/docker-compose.yml run --rm web npm run db:migrate
+docker compose --env-file .env -f docker/docker-compose.yml up -d web worker</code></pre>
+
+          <h3>Tailscale (optional)</h3>
+          <pre><code>docker compose -f docker/docker-compose.yml --profile prod-tailscale up -d
+# UI at http://dms:3000 on the tailnet</code></pre>
+
+          <h3>Security model</h3>
+          <ul>
+            <li>Single-user app. There's no auth on the web UI — protect it via Tailscale, a reverse proxy with basic auth, or LAN-only exposure.</li>
+            <li>Telegram is gated by <code>TELEGRAM_ALLOWED_USER_IDS</code>. Leaving it empty rejects everyone.</li>
+            <li>SMTP password, primary AI key, and fallback AI key are AES-encrypted at rest using <code>APP_ENCRYPTION_KEY</code>. <strong>Do not rotate this key</strong> without re-encrypting (or wiping and re-entering) the secrets.</li>
+            <li>Don't commit <code>.env</code>.</li>
+          </ul>
+        </section>
+
+        <section class="card" id="trouble">
+          <h2>Troubleshooting</h2>
+
+          <table>
+            <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><code>password authentication failed for user "dms"</code> in web logs</td>
+                <td>Containers recreated without <code>--env-file .env</code>, so <code>POSTGRES_PASSWORD</code> fell back to <code>changeme</code> while the DB data still has the original.</td>
+                <td>Always include <code>--env-file .env</code> on compose commands.</td>
+              </tr>
+              <tr>
+                <td>Scan job logs <code>Drive folders not configured — skipping scan</code></td>
+                <td>Inbox / Processed folder IDs not yet set.</td>
+                <td>Fill them under Settings → Pipeline and save.</td>
+              </tr>
+              <tr>
+                <td>"No Gemini API key configured" thrown on first upload</td>
+                <td>No primary AI key saved and <code>GEMINI_API_KEY</code> env var not set.</td>
+                <td>Paste a key under Settings → Primary AI provider.</td>
+              </tr>
+              <tr>
+                <td>Telegram says "Not authorized."</td>
+                <td>Your numeric Telegram ID isn't in <code>TELEGRAM_ALLOWED_USER_IDS</code>.</td>
+                <td>Get it from @userinfobot, add it to <code>.env</code>, restart the worker.</td>
+              </tr>
+              <tr>
+                <td>An owner you added in Taxonomy doesn't appear in the Owner emails section</td>
+                <td>You added it but didn't save the Taxonomy card.</td>
+                <td>Click Save on the Taxonomy card; the Owner emails section re-renders.</td>
+              </tr>
+              <tr>
+                <td>Mark Processed doesn't capture a correction row</td>
+                <td>The document's <code>ai_initial_extraction</code> snapshot is NULL (it was inserted before this feature shipped, or before the upload flow began snapshotting).</td>
+                <td>Expected for legacy rows. New uploads always snapshot.</td>
+              </tr>
+              <tr>
+                <td>"Synthesize from corrections" returns <em>0 new suggestions</em></td>
+                <td>Either there are no unsynthesized corrections, or Gemini decided your existing rules already cover the patterns.</td>
+                <td>Mark a few more inbox docs as Processed with deliberate edits, then retry.</td>
+              </tr>
+              <tr>
+                <td>List page shows no rows but you know they exist</td>
+                <td>An active filter or stale <code>?inbox=1</code> in the URL.</td>
+                <td>Click <em>Clear filters</em> or navigate to <code>/documents</code> with no query string.</td>
+              </tr>
+              <tr>
+                <td>Mobile filter sheet doesn't include the search input</td>
+                <td>By design — search is on the top bar; the sheet only houses Type/Owner/Category/Status.</td>
+                <td>Type in the search field at the top.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Running tests</h3>
+          <pre><code>docker compose --env-file .env -f docker/docker-compose.yml run --rm web npm run test</code></pre>
+          <p>
+            Covers extraction helpers, reminder scheduling, crypto, the diff helper, Telegram
+            caption parsing, and list-page filter parsing + pagination collapse.
+          </p>
+        </section>
+
+        <section class="card" id="glossary">
+          <h2>Glossary</h2>
+          <table>
+            <tbody>
+              <tr><td><code>doc_name</code></td><td>Human-readable label the AI infers — e.g. "Synergy — Electricity Bill May 2026".</td></tr>
+              <tr><td><code>doc_type</code></td><td>Array of types like Receipt, Tax Invoice, Licence.</td></tr>
+              <tr><td><code>owner</code></td><td>Array of owner/user names. Constrained to Taxonomy.</td></tr>
+              <tr><td><code>category</code> / <code>subcategory</code></td><td>Two-level classification. Taxonomy defines valid combinations.</td></tr>
+              <tr><td><code>document_date</code></td><td>Primary date printed on the document (issue/statement/invoice date).</td></tr>
+              <tr><td><code>expiry_date</code></td><td>Set only when the document has a clear renewal date.</td></tr>
+              <tr><td><code>reviewed_at</code></td><td>Null while in the Inbox. Set when you click <em>Mark Processed</em>.</td></tr>
+              <tr><td><code>ai_initial_extraction</code></td><td>Immutable snapshot of the AI's first guess. Used to compute corrections.</td></tr>
+              <tr><td><code>extraction_rules</code></td><td>Plain-English rules (user-written or AI-suggested) injected into the AI prompt.</td></tr>
+              <tr><td><code>extraction_corrections</code></td><td>Diff rows captured at Mark Processed time; feed the learning loop.</td></tr>
+              <tr><td><code>lessons_digest</code></td><td>Rolling ~150-word AI-written summary of recurring corrections, also injected into the prompt.</td></tr>
+              <tr><td><code>scan_cron</code></td><td>Cron expression for the Drive scan job. Default: <code>0 6,12,18,22 * * *</code>.</td></tr>
+              <tr><td>Confidence colour</td><td>≥ 0.90 green, ≥ 0.80 amber, &lt; 0.80 red + alert flag next to the doc name.</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+
+      <footer>
+        DMS — self-hosted. Source &amp; updates: see your repo. Keep <code>.env</code> private.
+      </footer>
+    </div>
+  </body>
+</html>

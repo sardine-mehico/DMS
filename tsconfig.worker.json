@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "target": "ES2022",
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "noEmit": false,
+    "incremental": false,
+    "jsx": "react",
+    "isolatedModules": false,
+    "plugins": []
+  },
+  "include": ["src/worker/**/*.ts", "src/lib/**/*.ts", "src/types/**/*.ts"],
+  "exclude": ["src/app/**", "src/components/**", "node_modules", "dist", "tests"]
+}

@@ -1,0 +1,84 @@
+name: dms
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: dms-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dms
+      POSTGRES_USER: dms
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+    volumes:
+      - dms-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dms -d dms"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    command: >
+      postgres
+      -c shared_buffers=128MB
+      -c effective_cache_size=512MB
+      -c work_mem=4MB
+      -c maintenance_work_mem=64MB
+
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: dms-app:latest
+    container_name: dms-web
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://dms:${POSTGRES_PASSWORD:-changeme}@db:5432/dms
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      NODE_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    command: ["npx", "next", "start", "-p", "3000"]
+    ports:
+      - "3010:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    image: dms-app:latest
+    container_name: dms-worker
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://dms:${POSTGRES_PASSWORD:-changeme}@db:5432/dms
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${GOOGLE_SERVICE_ACCOUNT_JSON:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_ALLOWED_USER_IDS: ${TELEGRAM_ALLOWED_USER_IDS:-}
+      NODE_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    command: ["npx", "tsx", "src/worker/index.ts"]
+    depends_on:
+      web:
+        condition: service_started
+
+  tailscale:
+    profiles: ["prod-tailscale"]
+    image: tailscale/tailscale:latest
+    container_name: dms-tailscale
+    restart: unless-stopped
+    hostname: dms
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_EXTRA_ARGS: --advertise-tags=tag:server
+    volumes:
+      - dms-tailscale:/var/lib/tailscale
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - net_admin
+      - sys_module
+    network_mode: service:web
+
+volumes:
+  dms-pgdata:
+  dms-tailscale:
