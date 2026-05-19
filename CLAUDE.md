@@ -37,3 +37,5 @@ Four sibling docs sit alongside this file. Read the relevant one **before** the 
 - **Screenshots go in `screenshots/`** — never the project root. The folder is gitignored. Save Playwright captures with relative paths like `screenshots/whatever.png`.
 - Don't screenshot every change. Reserve screenshots for new components, layout changes, palette/icon swaps, or anything where rendered output can drift from intent. For trivial text/label edits, the diff is enough.
 
+## Github Access
+GitHub credentials live in `.env` (gitignored) as `GITHUB_USERNAME` and `GITHUB_TOKEN`. Source `.env` and use those vars when performing any GitHub or ghcr.io operation. Never write the token into a tracked file.

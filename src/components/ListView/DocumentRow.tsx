@@ -49,11 +49,11 @@ export function DocumentRow({ d }: { d: Document }) {
       <td className="px-3 py-[9.5px]">
         <StatusBadge expiry={d.expiry_date as string | null} />
       </td>
-      <td className="px-3 py-[9.5px]">
-        <ConfidenceIndicator value={conf} />
-      </td>
       <td className="px-3 py-[9.5px] text-wrap-cell text-[11px] text-[var(--ink-3)]">
         {(d.tags ?? []).join(", ")}
+      </td>
+      <td className="px-3 py-[9.5px]">
+        <ConfidenceIndicator value={conf} />
       </td>
       <td className="px-4 py-[9.5px] text-right">
         <a

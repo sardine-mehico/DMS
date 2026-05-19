@@ -61,12 +61,12 @@ export function TopBar({
   };
 
   return (
-    <header className="bg-white border-b border-[var(--border)] shrink-0">
+    <header className="glass-panel shrink-0 sticky top-0 z-50">
       <div className="px-4 md:px-8 pt-4 pb-3 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-md bg-[var(--primary)] text-white flex items-center justify-center font-bold text-[18px] shrink-0">
+        <div className="w-10 h-10 rounded-[5px] bg-gradient-to-br from-slate-800 to-slate-950 text-white flex items-center justify-center font-bold text-[24px] shrink-0">
           D
         </div>
-        <div className="font-bold text-[18px] md:text-[20px] tracking-tight text-[var(--ink)]">
+        <div className="font-heading font-bold text-[18px] md:text-[22px] tracking-tight text-[var(--ink)]">
           Document Management System
         </div>
         <a

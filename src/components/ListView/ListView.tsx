@@ -36,7 +36,7 @@ export function ListView({
 }) {
   return (
     <div className="flex-1 overflow-hidden flex flex-col fade-in">
-      <header className="px-4 md:px-8 pt-4 md:pt-5 pb-3 md:pb-4 shrink-0 border-b border-[var(--border)] bg-white">
+      <header className="px-4 md:px-8 pt-6 md:pt-8 pb-4 shrink-0">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <p className="text-[13px] md:text-[14px] text-[var(--ink-3)]">
             {filters.inbox ? (
@@ -70,7 +70,7 @@ export function ListView({
         </div>
       </header>
 
-      <div className="px-4 md:px-8 py-3 bg-white shrink-0 border-b border-[var(--border)] z-40 relative">
+      <div className="px-4 md:px-8 py-3 shrink-0 z-40 relative">
         <FilterBar
           filters={filters}
           rangeStart={rangeStart}
@@ -92,8 +92,8 @@ export function ListView({
       </div>
 
       <div className="flex-1 overflow-x-auto overflow-y-auto px-4 md:px-8 py-4 md:py-6">
-        <div className="hidden md:block archive-card min-w-max">
-          <table className="w-full text-[13px] text-left">
+        <div className="hidden md:block premium-table-container min-w-max">
+          <table className="premium-table text-[13px] text-left">
             <thead className="sticky top-0 z-10 shadow-sm" style={{ background: "var(--bg)" }}>
               <tr>
                 <th className="px-3 py-2.5 min-w-[230px]">
@@ -110,10 +110,10 @@ export function ListView({
                 <th className="px-3 py-2.5 w-[130px]">
                   <SortHeader field="expiry_date" label="Status" filters={filters} />
                 </th>
+                <th className="px-3 py-2.5 min-w-[150px]"><span className="eyebrow">Tags</span></th>
                 <th className="px-3 py-2.5 w-[100px]">
                   <SortHeader field="confidence" label="Confidence" filters={filters} />
                 </th>
-                <th className="px-3 py-2.5 min-w-[150px]"><span className="eyebrow">Tags</span></th>
                 <th className="px-4 py-2.5 w-[80px] text-right"><span className="eyebrow">Action</span></th>
               </tr>
             </thead>
@@ -124,7 +124,7 @@ export function ListView({
             </tbody>
           </table>
           {docs.length === 0 && (
-            <div className="px-6 py-16 text-center text-[14px] text-[var(--ink-3)] font-medium bg-white">
+            <div className="px-6 py-16 text-center text-[14px] text-[var(--ink-3)] font-medium">
               No records match your filters.
             </div>
           )}

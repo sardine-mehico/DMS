@@ -1,98 +1,74 @@
-# Design System
+# Document Management System (DMS) Design System
 
-Source of truth for the UI: [dms-mockup.html](dms-mockup.html) (kept in the repo for reference). The Next.js app mirrors it.
+This document outlines the core UI/UX principles, design tokens, and components used across the DMS application. Any new features or modifications should strictly adhere to these guidelines to maintain a cohesive, premium, and glassmorphism-inspired aesthetic.
 
-## Palette (CSS vars in [globals.css](src/app/globals.css))
+## 1. Typography
+The application uses modern Google Fonts to establish hierarchy and readability.
+- **Base / Sans-Serif:** `Inter` (300, 400, 500, 600, 700). Used for all body text, UI controls, data tables, and forms.
+- **Headings:** `Outfit` (400, 500, 600, 700). Used for `h1`-`h6` elements, page titles, and prominent UI markers.
+- **Monospace:** `JetBrains Mono`. Used for code snippets, API keys, or strict data representations.
 
-| Token | Hex | Use |
-|---|---|---|
-| `--bg` | `#F8FAFC` | Table headers, secondary "raised" surfaces. |
-| `--page-bg` | `#F0F2F5` | Page background (body). |
-| `--surface` | `#F1F5F9` | Hover, secondary tiles. |
-| `--paper` | `#FFFFFF` | Cards, sidebar, table rows. |
-| `--border` | `#E2E8F0` | Default borders. |
-| `--border-2` | `#CBD5E1` | Stronger borders (buttons). |
-| `--ink` | `#0F172A` | Primary text. |
-| `--ink-2` | `#334155` | Secondary text. |
-| `--ink-3` | `#64748B` | Muted labels, placeholders. |
-| `--primary` | `#2563EB` | Brand, sortable header icons, focus rings. |
-| `--primary-hover` | `#1D4ED8` | Hover state. |
-| `--primary-light` | `#EFF6FF` | Active nav background. |
-| `--success` | `#059669` | Current status, confidence ≥0.90. |
-| `--warning` | `#D97706` | Expiring soon, confidence ≥0.80. |
-| `--danger` | `#DC2626` | Expired, confidence <0.80, errors. |
+## 2. Color Palette (Slate/Black Theme)
+The application avoids generic primary colors in favor of a sleek, premium Slate/Black gradient aesthetic. All colors are managed via CSS Variables in `globals.css`.
 
-These are mapped into Tailwind via `theme.extend.colors` so `bg-primary`, `text-success` etc. work.
+### Core Branding
+- **Primary:** `var(--primary)` (`#0f172a` / Slate 900)
+- **Primary Hover:** `var(--primary-hover)` (`#020617` / Slate 950)
+- **Primary Light:** `var(--primary-light)` (`rgba(15, 23, 42, 0.1)`)
+- **Primary Gradient:** `var(--primary-gradient)` (`linear-gradient(135deg, #334155 0%, #0f172a 100%)`)
 
-## Typography
+### Typography & Ink
+- **Ink (Primary Text):** `var(--ink)` (`#1e293b`)
+- **Ink 2 (Secondary Text):** `var(--ink-2)` (`#475569`)
+- **Ink 3 (Tertiary Text / Eyebrows):** `var(--ink-3)` (`#64748b`)
 
-- Body: **Noto Sans** variable (var `--font-sans`) loaded via `next/font/google` with `display: swap` and the `wdth` axis enabled.
-- Mono: **JetBrains Mono** (var `--font-mono`). Use the `.font-mono` class for IDs, filenames, dates in tables.
-- Headings: `text-2xl font-bold tracking-tight`.
-- Page subtitle: `text-[14px] text-[var(--ink-3)]`.
-- Eyebrow: `.eyebrow` class — 11px, 600 weight, 0.05em letter-spacing, uppercase, ink-3.
+### Backgrounds & Surfaces
+- **Page Background:** `var(--page-bg)` (Subtle diagonal gradient `#fdfbfb` to `#ebedee`)
+- **Glass Surface:** `var(--surface)` (`rgba(255, 255, 255, 0.7)`)
+- **Solid Surface:** `var(--surface-solid)` / `var(--paper)` (`#ffffff`)
 
-## Radii / shadows
+### Status Indicators
+- **Success:** `var(--success)` (`#10b981`)
+- **Warning:** `var(--warning)` (`#f59e0b`)
+- **Danger:** `var(--danger)` (`#ef4444`)
 
-- Cards / inputs: `rounded-md` (6px).
-- Pills: `rounded-full`.
-- Container archive-card: `rounded-[8px]` border + subtle shadow (`.archive-card`).
-- Focus state: 3px primary glow (defined in `.tt-input:focus`).
+## 3. UI Components & Geometry
+We enforce a clean geometric style. **Box-shadows are strictly removed from interactive elements** (buttons and inputs) to favor a flat, modern interaction model, while shadows are reserved strictly for layout layering (cards, glass panels).
 
-## List table
+### Corner Radii
+- **Buttons & Inputs:** `5px`
+- **App Logo / Icons:** `5px`
+- **Cards & Data Tables:** `12px` to `16px`
+- **Status Pills:** `999px` (Fully rounded)
 
-- Default sort: `document_date DESC`.
-- Sortable headers (Document Name, Classification, Doc Date, Status, Confidence) use the [SortHeader](src/components/ListView/SortHeader.tsx) component. Active column shows a coloured chevron (up = asc, down = desc); inactive sortable columns show a dimmed chevron so sortability is discoverable. Toggling the same column reverses direction.
-- Long cells wrap via `.text-wrap-cell` (`max-width: 250px; white-space: normal; word-break: break-word`).
-- Status pills: pastel background + saturated text. Three variants (`.status-pill.expired/.expiring/.current`) plus a plain "No expiry" label.
-- Confidence indicator: monospace percentage + 10px horizontal bar. Colour follows the conf threshold rule below.
-- Low-confidence flag: red alert circle adjacent to doc name when `confidence < 0.80`.
+### Buttons
+Use the predefined CSS classes for buttons rather than Tailwind utilities.
+- **Primary Button (`.btn-primary`):** Uses the `var(--primary-gradient)` background with white text, `5px` border radius, and **no box-shadow**. On hover, it translates `-2px` upwards.
+- **Ghost Button (`.btn-ghost`):** Uses `var(--ink-2)` text on a transparent background with a `5px` border radius. On hover, it transitions to `var(--primary)` text with a `var(--primary-light)` background.
 
-## Confidence colour thresholds
+### Forms & Inputs
+- **Inputs (`.tt-input`):** Uses a `var(--surface-solid)` background with a `var(--border-2)` stroke and a strict `5px` border radius. On focus, they receive a crisp `4px` `var(--primary-light)` focus ring (no generic browser outlines) and translate `-1px` upwards.
 
-```ts
-c >= 0.90 → var(--success)
-c >= 0.80 → var(--warning)
-c <  0.80 → var(--danger) + alert icon next to doc name
-```
+### Glassmorphism & Layout Layering
+- **`.glass-panel`**: Used for sticky headers (like the TopBar). Employs a `16px` backdrop blur, a `0.7` opacity white background, and a subtle drop shadow (`var(--glass-shadow)`).
+- **`.glass-card`**: Used for major content blocks (like Upload sections). Uses an `0.85` opacity white background, a `16px` backdrop blur, and `var(--card-shadow)`. Elevates slightly on hover.
 
-## Top bar (no sidebar)
+### Data Tables
+- **`.premium-table-container`**: Wraps native HTML `table` elements. Adds a `12px` border radius, a subtle border, and `var(--card-shadow)`.
+- **Table Headers (`th`)**: Use a slight off-white background (`#f8fafc`), `var(--ink-2)` text, `11px` font size, bold uppercase styling, and letter spacing.
+- **Hover Rows (`tr`)**: Table body rows transition to a `#f1f5f9` background color on hover.
 
-[TopBar.tsx](src/components/TopBar.tsx) replaces the previous left sidebar. It has two rows:
-- Row 1: app icon (rounded square, primary background, white "D") + "Document Management System" title.
-- Row 2: horizontal tab strip — All Documents · Inbox Queue · Expiring Soon · Archive · System Settings.
-- Active tab: `border-b-2 border-[var(--primary)] text-[var(--primary)] font-semibold`.
-- Inactive tab: `border-transparent text-[var(--ink-3)] hover:text-[var(--ink)]`.
-- Badge: monospace 11px, pill, contextual colour (warning for "Expiring Soon").
-- On narrow viewports the tab row scrolls horizontally; everything else collapses normally.
+### Status Pills
+- **`.status-pill`**: Highly compact layout. Uses `2px 8px` padding, a `12px` font size, and `gap: 6px` for optional icons.
+- **Modifiers:** `.current` (Green), `.expiring` (Amber), `.expired` (Red). Avoid heavy gradients on pills.
 
-## Mobile breakpoint
+## 4. Vertical Tabs (Settings Pattern)
+For complex pages like Settings, use the **Vertical Tab** layout pattern:
+- **Container:** `flex flex-col md:flex-row gap-8 w-full`
+- **Sidebar:** A `w-64 shrink-0` aside containing navigation buttons.
+- **Tab Buttons:** Use `gap-3 px-4 py-3 rounded-r-lg text-[14px]`. 
+  - *Active state:* White background, `var(--primary)` text, and a `border-l-4 border-[var(--primary)]` marker.
+  - *Inactive state:* `var(--ink-2)` text, `hover:bg-white/60`.
 
-- `md:` (768px) — top bar visible, table layout active, filter bar inline.
-- `<md` — top bar tabs scroll horizontally; table is swapped for stacked [DocumentCard](src/components/ListView/DocumentCard.tsx); filter bar collapses to a "Filters" button opening a bottom sheet.
-
-## Motion
-
-- `.fade-in` — 250ms ease-out fade + translateY(4→0). Applied to view-level mounts.
-- `.pulse` — 2s ease-in-out opacity pulse for the expiring-soon dot.
-
-## Components
-
-| Component | File | Notes |
-|---|---|---|
-| TopBar | [src/components/TopBar.tsx](src/components/TopBar.tsx) | Two-row header: brand + horizontal tab strip. Accepts optional `stats`. Renders active tab from `usePathname` + searchParams. |
-| AppShell | [src/components/AppShell.tsx](src/components/AppShell.tsx) | Stacks TopBar above the main content area. Each page-level server component renders one. |
-| Dropdown | [src/components/ui/Dropdown.tsx](src/components/ui/Dropdown.tsx) | Single + multi select with checkboxes. |
-| MultiSelect | [src/components/ui/MultiSelect.tsx](src/components/ui/MultiSelect.tsx) | Full-width variant used in the edit form. |
-| TagInput | [src/components/ui/TagInput.tsx](src/components/ui/TagInput.tsx) | Enter or comma to add. |
-| Icon | [src/components/ui/Icon.tsx](src/components/ui/Icon.tsx) | Single SVG component + dictionary of paths. Add icons here, never inline. |
-| StatusBadge | [src/components/ListView/StatusBadge.tsx](src/components/ListView/StatusBadge.tsx) | |
-| ConfidenceIndicator | [src/components/ListView/ConfidenceIndicator.tsx](src/components/ListView/ConfidenceIndicator.tsx) | |
-
-## Don't
-
-- Don't add new colour tokens without updating this doc.
-- Don't introduce a second font family.
-- Don't break the table → card collapse below `md:` (Sam tests at 375px and 1440px).
-- Don't replace the sortable chevrons with text.
-- Don't render emojis (CLAUDE.md rule).
+## 5. App Logo
+The app logo ("D") uses a `w-10 h-10` square with a `5px` border radius, a slate gradient background (`from-slate-800 to-slate-950`), and bold `24px` white text. It explicitly does not use any box shadows to maintain crisp branding. The `public/favicon.svg` is kept in sync with these dimensions and radii.

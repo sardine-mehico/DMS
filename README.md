@@ -11,9 +11,9 @@ Newly imported documents land in an **Inbox** queue. You review the AI's guess, 
 
 Plus: server-side paginated list page, reminder emails for expiring docs, a Telegram bot for upload + Q&A on the go, and a built-in user manual at `/manual.html`.
 
-## Quick start with the prebuilt v1.0 image
+## Quick start with the prebuilt v1.1 image
 
-The container image is published to GitHub Container Registry as `ghcr.io/<owner>/dms:v1.0`. You need:
+The container image is published to GitHub Container Registry as `ghcr.io/sardine-mehico/dms:v1.1` (also tagged `:latest`). You need:
 
 - Docker + Docker Compose v2
 - A Postgres 16 database (the bundled `docker compose` brings one up alongside)
@@ -21,8 +21,8 @@ The container image is published to GitHub Container Registry as `ghcr.io/<owner
 
 ```bash
 # 1. clone for the compose file + migration SQL
-git clone https://github.com/<owner>/dms.git
-cd dms
+git clone https://github.com/sardine-mehico/DMS.git
+cd DMS
 
 # 2. configure
 cp .env.example .env
@@ -30,8 +30,8 @@ cp .env.example .env
 # Generate the encryption key with: openssl rand -hex 32
 
 # 3. pull the prebuilt image
-docker pull ghcr.io/<owner>/dms:v1.0
-docker tag ghcr.io/<owner>/dms:v1.0 dms-app:latest
+docker pull ghcr.io/sardine-mehico/dms:v1.1
+docker tag ghcr.io/sardine-mehico/dms:v1.1 dms-app:latest
 
 # 4. start db, migrate, start web + worker
 docker compose --env-file .env -f docker/docker-compose.yml up -d db

@@ -184,14 +184,47 @@ export function SettingsForm({ initial }: { initial: SettingsView }) {
       .catch((err) => setScanStatus(`Failed: ${err.message}`));
   };
 
+  const tabs = [
+    { id: "smtp", label: "SMTP / Email", icon: "mail" as const },
+    { id: "primary", label: "Primary AI", icon: "brain" as const },
+    { id: "fallback", label: "Fallback AI", icon: "cloud" as const },
+    { id: "reminders", label: "Reminder defaults", icon: "bell" as const },
+    { id: "pipeline", label: "Pipeline", icon: "cog" as const },
+    { id: "taxonomy", label: "Taxonomy", icon: "archive" as const },
+    { id: "rules", label: "Rules", icon: "doc" as const },
+    { id: "telegram", label: "Telegram", icon: "send" as const },
+  ];
+  const [activeTab, setActiveTab] = useState("smtp");
+
   return (
-    <div className="space-y-5">
+    <div className="flex flex-col md:flex-row gap-8 w-full">
+      <aside className="w-full md:w-64 shrink-0">
+        <nav className="flex flex-col space-y-1">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-3 px-4 py-3 rounded-r-lg text-[14px] font-medium transition-all ${
+                activeTab === tab.id
+                  ? "bg-white text-[var(--primary)] shadow-sm border-l-4 border-[var(--primary)]"
+                  : "text-[var(--ink-2)] hover:bg-white/60 hover:text-[var(--ink)] border-l-4 border-transparent"
+              }`}
+            >
+              <Icon name={tab.icon} size={16} />
+              {tab.label}
+            </button>
+          ))}
+        </nav>
+      </aside>
+
+      <div className="flex-1 min-w-0">
       {toast && (
         <div className="fixed top-4 right-4 z-50 archive-card px-4 py-2 text-[13px] bg-white shadow-lg fade-in">
           {toast}
         </div>
       )}
 
+      {activeTab === "smtp" && (
       <SettingsCard
         icon="mail"
         eyebrow="Section 1"
@@ -319,8 +352,10 @@ export function SettingsForm({ initial }: { initial: SettingsView }) {
           </Row>
         </div>
       </SettingsCard>
+      )}
 
-      <SettingsCard
+      {activeTab === "primary" && (
+        <SettingsCard
         icon="brain"
         eyebrow="Section 2"
         title="Primary AI provider"
@@ -379,8 +414,10 @@ export function SettingsForm({ initial }: { initial: SettingsView }) {
           </Row>
         </div>
       </SettingsCard>
+      )}
 
-      <SettingsCard
+      {activeTab === "fallback" && (
+        <SettingsCard
         icon="cloud"
         eyebrow="Section 3"
         title="Fallback AI provider"
@@ -465,8 +502,10 @@ export function SettingsForm({ initial }: { initial: SettingsView }) {
           </div>
         </Row>
       </SettingsCard>
+      )}
 
-      <SettingsCard
+      {activeTab === "reminders" && (
+        <SettingsCard
         icon="bell"
         eyebrow="Section 4"
         title="Reminder defaults"
@@ -543,8 +582,10 @@ export function SettingsForm({ initial }: { initial: SettingsView }) {
           </div>
         </div>
       </SettingsCard>
+      )}
 
-      <SettingsCard
+      {activeTab === "pipeline" && (
+        <SettingsCard
         icon="cog"
         eyebrow="Section 5"
         title="Pipeline"
@@ -611,8 +652,10 @@ export function SettingsForm({ initial }: { initial: SettingsView }) {
           </Row>
         </div>
       </SettingsCard>
+      )}
 
-      <TaxonomyCard
+      {activeTab === "taxonomy" && (
+        <TaxonomyCard
         docTypes={s.doc_types}
         owners={s.owners}
         categories={s.categories}
@@ -627,8 +670,26 @@ export function SettingsForm({ initial }: { initial: SettingsView }) {
         onSave={() => onSave("taxonomy")}
         pending={pending}
       />
+      )}
 
-      <RulesCard />
+      {activeTab === "rules" && (
+        <RulesCard />
+      )}
+
+      {activeTab === "telegram" && (
+        <SettingsCard
+          icon="send"
+          eyebrow="Section 8"
+          title="Telegram Bot"
+          subtitle="Telegram settings are managed via environment variables."
+          footer={null}
+        >
+          <div className="text-[13px] text-[var(--ink-2)]">
+            To use the Telegram bot, set <span className="font-mono bg-[var(--surface)] px-1 rounded">TELEGRAM_BOT_TOKEN</span> and <span className="font-mono bg-[var(--surface)] px-1 rounded">TELEGRAM_ALLOWED_USER_IDS</span> in your <span className="font-mono bg-[var(--surface)] px-1 rounded">.env</span> file, then restart the Docker container.
+          </div>
+        </SettingsCard>
+      )}
+    </div>
     </div>
   );
 }

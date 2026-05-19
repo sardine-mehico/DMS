@@ -51,7 +51,7 @@ export function UploadView({
 
   return (
     <div className="flex-1 overflow-y-auto fade-in">
-      <header className="px-4 md:px-8 pt-6 md:pt-8 pb-5 bg-white border-b border-[var(--border)]">
+      <header className="px-4 md:px-8 pt-6 md:pt-8 pb-5">
         <Link
           href="/documents"
           className="inline-flex items-center gap-1 text-[12px] text-[var(--ink-3)] hover:text-[var(--ink)] mb-2"
@@ -88,7 +88,7 @@ export function UploadView({
           </div>
         )}
 
-        <section className="archive-card p-5 bg-white">
+        <section className="glass-card p-5">
           <div className="eyebrow mb-2">Step 1</div>
           <h2 className="font-semibold text-[15px] mb-3">Pick files</h2>
 
@@ -126,7 +126,7 @@ export function UploadView({
           )}
         </section>
 
-        <section className="archive-card p-5 bg-white">
+        <section className="glass-card p-5">
           <div className="eyebrow mb-2">Step 2</div>
           <h2 className="font-semibold text-[15px] mb-3">Send to Drive Inbox</h2>
           <button
@@ -169,7 +169,7 @@ export function UploadView({
           )}
         </section>
 
-        <section className="archive-card p-5 bg-white">
+        <section className="glass-card p-5">
           <div className="eyebrow mb-2">Step 3</div>
           <h2 className="font-semibold text-[15px] mb-3">Run a scan</h2>
           <p className="text-[13px] text-[var(--ink-2)] mb-3">
