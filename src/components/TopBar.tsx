@@ -110,6 +110,12 @@ export function TopBar({
             </Link>
           );
         })}
+        <Link
+          href="/documents/new"
+          className="btn-primary ml-auto my-1.5 px-3 md:px-4 py-1.5 rounded-md text-[13px] flex items-center gap-2 shrink-0"
+        >
+          <Icon name="plus" size={14} /> Upload
+        </Link>
       </nav>
     </header>
   );

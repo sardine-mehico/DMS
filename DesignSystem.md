@@ -55,8 +55,9 @@ Use the predefined CSS classes for buttons rather than Tailwind utilities.
 
 ### Data Tables
 - **`.premium-table-container`**: Wraps native HTML `table` elements. Adds a `12px` border radius, a subtle border, and `var(--card-shadow)`.
-- **Table Headers (`th`)**: Use a slight off-white background (`#f8fafc`), `var(--ink-2)` text, `11px` font size, bold uppercase styling, and letter spacing.
-- **Hover Rows (`tr`)**: Table body rows transition to a `#f1f5f9` background color on hover.
+- **Table Headers (`th`)**: Solid neutral grey background (`#e3e3e3`) with `var(--ink-2)` text, `11px` bold uppercase styling, `0.05em` letter spacing. Bottom border `1px solid #cbd0d6`.
+- **Body Rows (`.row`)**: Each row carries a `1px solid #d8dde3` bottom border (kept on the last row too) so dividers stay light but clearly visible. Row cells use `py-[8.5px]` vertical padding (a compact density compared to the previous `py-[9.5px]`). Rows transition to `#f1f5f9` on hover.
+- **Sort indicator**: Sortable headers show a stacked up/down arrow icon (`sort`). The active column swaps to `sortUp` or `sortDown` in `var(--primary)` — the inactive arrow within the icon dims to 25% opacity so direction is unambiguous.
 
 ### Status Pills
 - **`.status-pill`**: Highly compact layout. Uses `2px 8px` padding, a `12px` font size, and `gap: 6px` for optional icons.

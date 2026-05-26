@@ -138,7 +138,6 @@ export default async function DocumentsPage({
         rangeEnd={rangeEnd}
         totalPages={totalPages}
         pageSize={PAGE_SIZE}
-        stats={stats}
         docTypes={tax.doc_types}
         owners={tax.owners}
         categoryNames={tax.category_names}

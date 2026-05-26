@@ -18,7 +18,7 @@ export function DocumentRow({ d }: { d: Document }) {
       data-doc-id={d.id}
       onClick={() => router.push(`/documents/${d.id}`)}
     >
-      <td className="px-3 py-[9.5px] text-wrap-cell">
+      <td className="px-3 py-[8.5px] text-wrap-cell">
         <div className="flex items-start gap-2">
           {isLow && (
             <span
@@ -33,29 +33,29 @@ export function DocumentRow({ d }: { d: Document }) {
           </div>
         </div>
       </td>
-      <td className="px-3 py-[9.5px] text-wrap-cell text-[12px] text-[var(--ink-2)]">
+      <td className="px-3 py-[8.5px] text-wrap-cell text-[12px] text-[var(--ink-2)]">
         {(d.doc_type ?? []).join(", ")}
       </td>
-      <td className="px-3 py-[9.5px] text-wrap-cell text-[12px]">
+      <td className="px-3 py-[8.5px] text-wrap-cell text-[12px]">
         {(d.owner ?? []).join(", ")}
       </td>
-      <td className="px-3 py-[9.5px] text-wrap-cell">
+      <td className="px-3 py-[8.5px] text-wrap-cell">
         <div className="font-medium text-[12px] text-[var(--ink)]">{d.category}</div>
         <div className="text-[11px] text-[var(--ink-3)]">{d.subcategory}</div>
       </td>
-      <td className="px-3 py-[9.5px] font-mono text-[12px] text-[var(--ink-2)] whitespace-nowrap">
+      <td className="px-3 py-[8.5px] font-mono text-[12px] text-[var(--ink-2)] whitespace-nowrap">
         {fmtDateShort(d.document_date)}
       </td>
-      <td className="px-3 py-[9.5px]">
+      <td className="px-3 py-[8.5px]">
         <StatusBadge expiry={d.expiry_date as string | null} />
       </td>
-      <td className="px-3 py-[9.5px] text-wrap-cell text-[11px] text-[var(--ink-3)]">
+      <td className="px-3 py-[8.5px] text-wrap-cell text-[11px] text-[var(--ink-3)]">
         {(d.tags ?? []).join(", ")}
       </td>
-      <td className="px-3 py-[9.5px]">
+      <td className="px-3 py-[8.5px]">
         <ConfidenceIndicator value={conf} />
       </td>
-      <td className="px-4 py-[9.5px] text-right">
+      <td className="px-4 py-[8.5px] text-right">
         <a
           href={d.drive_link}
           target="_blank"

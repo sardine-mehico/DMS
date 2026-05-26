@@ -1,8 +1,5 @@
-import Link from "next/link";
 import type { Document } from "@/lib/db/schema";
-import type { ListStats } from "@/types";
 import type { ListFilters } from "@/lib/domain/listFilters";
-import { Icon } from "../ui/Icon";
 import { FilterBar } from "./FilterBar";
 import { FilterSheet } from "./FilterSheet";
 import { DocumentRow } from "./DocumentRow";
@@ -17,7 +14,6 @@ export function ListView({
   rangeStart,
   rangeEnd,
   totalPages,
-  stats,
   docTypes,
   owners,
   categoryNames,
@@ -29,48 +25,13 @@ export function ListView({
   rangeEnd: number;
   totalPages: number;
   pageSize: number;
-  stats: ListStats;
   docTypes: string[];
   owners: string[];
   categoryNames: string[];
 }) {
   return (
     <div className="flex-1 overflow-hidden flex flex-col fade-in">
-      <header className="px-4 md:px-8 pt-6 md:pt-8 pb-4 shrink-0">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <p className="text-[13px] md:text-[14px] text-[var(--ink-3)]">
-            {filters.inbox ? (
-              <>
-                <b>{stats.inbox ?? total}</b> document
-                {(stats.inbox ?? total) === 1 ? "" : "s"} awaiting review.
-                Mark each as processed once you&apos;ve corrected the AI&apos;s extraction.
-              </>
-            ) : (
-              <>
-                Managing <b>{stats.total}</b> total records.{" "}
-                <span className="text-[var(--warning)] font-medium">
-                  {stats.expiring} expiring soon
-                </span>
-                ,{" "}
-                <span className="text-[var(--danger)] font-medium">
-                  {stats.expired} expired
-                </span>
-                .
-              </>
-            )}
-          </p>
-          <div className="flex items-center gap-2 md:gap-3 shrink-0">
-            <Link
-              href="/documents/new"
-              className="btn-primary px-3 md:px-4 py-2 rounded-md text-[13px] flex items-center gap-2 shadow-sm"
-            >
-              <Icon name="plus" size={14} /> Upload
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      <div className="px-4 md:px-8 py-3 shrink-0 z-40 relative">
+      <div className="px-4 md:px-8 pt-6 md:pt-8 py-3 shrink-0 z-40 relative">
         <FilterBar
           filters={filters}
           rangeStart={rangeStart}
@@ -94,7 +55,7 @@ export function ListView({
       <div className="flex-1 overflow-x-auto overflow-y-auto px-4 md:px-8 py-4 md:py-6">
         <div className="hidden md:block premium-table-container min-w-max">
           <table className="premium-table text-[13px] text-left">
-            <thead className="sticky top-0 z-10 shadow-sm" style={{ background: "var(--bg)" }}>
+            <thead className="sticky top-0 z-10 shadow-sm" style={{ background: "#e3e3e3" }}>
               <tr>
                 <th className="px-3 py-2.5 min-w-[230px]">
                   <SortHeader field="doc_name" label="Document Name" filters={filters} />
@@ -117,7 +78,7 @@ export function ListView({
                 <th className="px-4 py-2.5 w-[80px] text-right"><span className="eyebrow">Action</span></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--border)]">
+            <tbody>
               {docs.map((d) => (
                 <DocumentRow key={d.id} d={d} />
               ))}

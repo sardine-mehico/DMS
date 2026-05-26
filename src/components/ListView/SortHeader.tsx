@@ -34,15 +34,15 @@ export function SortHeader({
       {label}
       {active ? (
         <Icon
-          name={filters.dir === "asc" ? "chevUp" : "chevDown"}
-          size={12}
+          name={filters.dir === "asc" ? "sortUp" : "sortDown"}
+          size={14}
           className="text-[var(--primary)]"
         />
       ) : (
         <Icon
-          name="chevDown"
-          size={12}
-          className="text-[var(--border-2)] opacity-70"
+          name="sort"
+          size={14}
+          className="text-[var(--ink-3)] opacity-60"
         />
       )}
     </Link>

@@ -47,6 +47,24 @@ export const iconPaths = {
   x: <path d="M18 6 6 18M6 6l12 12" />,
   chevDown: <polyline points="6 9 12 15 18 9" />,
   chevUp: <polyline points="18 15 12 9 6 15" />,
+  sort: (
+    <>
+      <polyline points="8 9 12 5 16 9" />
+      <polyline points="8 15 12 19 16 15" />
+    </>
+  ),
+  sortUp: (
+    <>
+      <polyline points="8 9 12 5 16 9" />
+      <polyline points="8 15 12 19 16 15" opacity="0.25" />
+    </>
+  ),
+  sortDown: (
+    <>
+      <polyline points="8 9 12 5 16 9" opacity="0.25" />
+      <polyline points="8 15 12 19 16 15" />
+    </>
+  ),
   chevLeft: <polyline points="15 18 9 12 15 6" />,
   chevRight: <polyline points="9 18 15 12 9 6" />,
   check: <polyline points="20 6 9 17 4 12" />,
