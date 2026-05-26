@@ -63,7 +63,7 @@ export function fmtDateShort(s: string | Date | null | undefined): string {
   if (!s) return "—";
   const p = dateParts(s);
   if (!p) return "—";
-  return `${String(p.d).padStart(2, "0")} ${MONTHS_SHORT[p.m - 1]} ${String(p.y).slice(-2)}`;
+  return `${String(p.d).padStart(2, "0")} ${MONTHS_SHORT[p.m - 1]} ${p.y}`;
 }
 
 export function fmtDateLong(s: string | Date | null | undefined): string {

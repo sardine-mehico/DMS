@@ -46,10 +46,7 @@ export function TagInput({
     <div className="relative">
       <div className="tt-input rounded-md p-1.5 flex flex-wrap items-center gap-1.5 min-h-[38px]">
         {value.map((t) => (
-          <span
-            key={t}
-            className="inline-flex items-center gap-1 text-[12px] bg-[var(--surface)] text-[var(--ink-2)] px-2 py-0.5 rounded-full"
-          >
+          <span key={t} className="tag-pill gap-1">
             {t}
             <button
               type="button"

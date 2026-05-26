@@ -2,6 +2,8 @@ export const PAGE_SIZE = 150;
 
 export const SORTABLE_FIELDS = [
   "doc_name",
+  "doc_type",
+  "owner",
   "category",
   "document_date",
   "expiry_date",

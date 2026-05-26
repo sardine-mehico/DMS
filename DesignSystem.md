@@ -3,10 +3,9 @@
 This document outlines the core UI/UX principles, design tokens, and components used across the DMS application. Any new features or modifications should strictly adhere to these guidelines to maintain a cohesive, premium, and glassmorphism-inspired aesthetic.
 
 ## 1. Typography
-The application uses modern Google Fonts to establish hierarchy and readability.
-- **Base / Sans-Serif:** `Inter` (300, 400, 500, 600, 700). Used for all body text, UI controls, data tables, and forms.
-- **Headings:** `Outfit` (400, 500, 600, 700). Used for `h1`-`h6` elements, page titles, and prominent UI markers.
-- **Monospace:** `JetBrains Mono`. Used for code snippets, API keys, or strict data representations.
+A single self-hosted variable font carries the whole app — no external CDNs, no font-loading cascade.
+- **Single family:** `Noto Sans` (variable, weight 100–900), shipped from [public/fonts/NotoSans-Variable.woff2](public/fonts/NotoSans-Variable.woff2) via `next/font/local`. Exposed as `var(--font-sans)`.
+- Body, headings, eyebrows, the `.font-mono` utility, and the previous `Inter`/`Outfit`/`JetBrains Mono` references all resolve to Noto Sans. `.font-mono` keeps `font-variant-numeric: tabular-nums` so digit columns stay aligned.
 
 ## 2. Color Palette (Slate/Black Theme)
 The application avoids generic primary colors in favor of a sleek, premium Slate/Black gradient aesthetic. All colors are managed via CSS Variables in `globals.css`.
@@ -54,10 +53,15 @@ Use the predefined CSS classes for buttons rather than Tailwind utilities.
 - **`.glass-card`**: Used for major content blocks (like Upload sections). Uses an `0.85` opacity white background, a `16px` backdrop blur, and `var(--card-shadow)`. Elevates slightly on hover.
 
 ### Data Tables
-- **`.premium-table-container`**: Wraps native HTML `table` elements. Adds a `12px` border radius, a subtle border, and `var(--card-shadow)`.
-- **Table Headers (`th`)**: Solid neutral grey background (`#e3e3e3`) with `var(--ink-2)` text, `11px` bold uppercase styling, `0.05em` letter spacing. Bottom border `1px solid #cbd0d6`.
-- **Body Rows (`.row`)**: Each row carries a `1px solid #d8dde3` bottom border (kept on the last row too) so dividers stay light but clearly visible. Row cells use `py-[8.5px]` vertical padding (a compact density compared to the previous `py-[9.5px]`). Rows transition to `#f1f5f9` on hover.
-- **Sort indicator**: Sortable headers show a stacked up/down arrow icon (`sort`). The active column swaps to `sortUp` or `sortDown` in `var(--primary)` — the inactive arrow within the icon dims to 25% opacity so direction is unambiguous.
+- **`.premium-table-container`**: Wraps native HTML `table` elements. Adds a `12px` border radius, a subtle border, and `var(--card-shadow)`. Uses `table-fixed` + `w-full` so column widths are honoured exactly and the table never overflows horizontally on a desktop viewport.
+- **Table Headers (`th`)**: Solid neutral grey background (`#e3e3e3`) with `var(--ink-2)` text, `11px` bold uppercase styling, `0.05em` letter spacing. Bottom border `1px solid #aab0b6`. The `thead` is `sticky top-0` inside the scrolling area so headings stay visible while rows scroll.
+- **Body Rows (`.row`)**: Each row carries a `1px solid #b8bdc4` bottom border (Excel-style — distinct, not faint; kept on the last row too). Row cells use `py-[7.5px]` vertical padding. Rows transition to `#f1f5f9` on hover. Truncation rules: Document Name, Type, Owner/User, Classification, Doc Date, and Status all stay on a single line (`truncate` / `whitespace-nowrap`) — over-long values get clipped with an ellipsis (with the full string in the `title=` attribute) so columns never grow a second line.
+- **Column widths (list)**: Document Name fills the remaining width (single-line truncate). Type 132, Owner/User 132, Classification 154, Doc Date 112 (fits `26 Jan 2026`), Status 124 (fits `Expired · 387d`), Tags 180, Confidence 100, Action 80 — all in pixels.
+- **Sort indicator**: Sortable headers show a stacked up/down arrow icon (`sort`). The active column swaps to `sortUp` or `sortDown` in `var(--primary)` — the inactive arrow within the icon dims to 25% opacity. Sortable columns: Document Name, Type, Owner/User, Classification, Doc Date, Status (by expiry_date), Confidence.
+- **Pagination row**: Sits *outside* the scrolling area as a sticky footer (`shrink-0`, `border-t`, `bg-[var(--surface-solid)]`) so prev/next/page-number controls remain visible at the viewport bottom regardless of scroll position.
+
+### Tag pills (`.tag-pill`)
+Used in both the list view (Tags column) and the edit view (`TagInput`). A rounded-full chip with `2px 8px` padding, `11px` font, `1px solid #d8dde3` border on a `#f1f5f9` background, `var(--ink-2)` text. Groups use `.tag-pill-group` (`flex flex-wrap gap-1`). The edit-view variant adds a small `Icon name="x"` remove button inside the pill.
 
 ### Status Pills
 - **`.status-pill`**: Highly compact layout. Uses `2px 8px` padding, a `12px` font size, and `gap: 6px` for optional icons.

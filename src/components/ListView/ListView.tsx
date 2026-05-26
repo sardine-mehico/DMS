@@ -53,25 +53,29 @@ export function ListView({
       </div>
 
       <div className="flex-1 overflow-x-auto overflow-y-auto px-4 md:px-8 py-4 md:py-6">
-        <div className="hidden md:block premium-table-container min-w-max">
-          <table className="premium-table text-[13px] text-left">
+        <div className="hidden md:block premium-table-container w-full">
+          <table className="premium-table text-[13px] text-left w-full table-fixed">
             <thead className="sticky top-0 z-10 shadow-sm" style={{ background: "#e3e3e3" }}>
               <tr>
-                <th className="px-3 py-2.5 min-w-[230px]">
+                <th className="px-3 py-2.5">
                   <SortHeader field="doc_name" label="Document Name" filters={filters} />
                 </th>
-                <th className="px-3 py-2.5 w-[132px]"><span className="eyebrow">Type</span></th>
-                <th className="px-3 py-2.5 w-[132px]"><span className="eyebrow whitespace-nowrap">Owner/User</span></th>
+                <th className="px-3 py-2.5 w-[132px]">
+                  <SortHeader field="doc_type" label="Type" filters={filters} />
+                </th>
+                <th className="px-3 py-2.5 w-[132px]">
+                  <SortHeader field="owner" label="Owner/User" filters={filters} />
+                </th>
                 <th className="px-3 py-2.5 w-[154px]">
                   <SortHeader field="category" label="Classification" filters={filters} />
                 </th>
-                <th className="px-3 py-2.5 w-[115px]">
+                <th className="px-3 py-2.5 w-[112px]">
                   <SortHeader field="document_date" label="Doc Date" filters={filters} />
                 </th>
-                <th className="px-3 py-2.5 w-[130px]">
+                <th className="px-3 py-2.5 w-[140px]">
                   <SortHeader field="expiry_date" label="Status" filters={filters} />
                 </th>
-                <th className="px-3 py-2.5 min-w-[150px]"><span className="eyebrow">Tags</span></th>
+                <th className="px-3 py-2.5 w-[180px]"><span className="eyebrow">Tags</span></th>
                 <th className="px-3 py-2.5 w-[100px]">
                   <SortHeader field="confidence" label="Confidence" filters={filters} />
                 </th>
@@ -101,13 +105,13 @@ export function ListView({
             </div>
           )}
         </div>
-
-        {totalPages > 1 && (
-          <div className="mt-5 flex justify-center md:justify-end">
-            <Pagination filters={filters} totalPages={totalPages} />
-          </div>
-        )}
       </div>
+
+      {totalPages > 1 && (
+        <div className="shrink-0 border-t border-[var(--border-2)] bg-[var(--surface-solid)] px-4 md:px-8 py-2.5 flex justify-center md:justify-end">
+          <Pagination filters={filters} totalPages={totalPages} />
+        </div>
+      )}
     </div>
   );
 }

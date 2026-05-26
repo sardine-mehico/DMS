@@ -76,7 +76,7 @@ export function TopBar({
           title="Open user manual"
           className="ml-auto inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink-2)] hover:text-[var(--primary)] border border-[var(--border-2)] hover:border-[var(--primary)] rounded-md px-2.5 py-1.5 transition-colors"
         >
-          <Icon name="book" size={14} /> User manual
+          <Icon name="book" size={14} /> Manual
         </a>
       </div>
       <nav className="px-4 md:px-8 flex items-center gap-1 overflow-x-auto">

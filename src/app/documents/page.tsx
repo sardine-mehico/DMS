@@ -60,18 +60,23 @@ function buildWhere(f: ListFilters): SQL | undefined {
 }
 
 function buildOrderBy(f: ListFilters): SQL[] {
+  // doc_type and owner are text[] columns; sort by the first element so the
+  // visible left-most value drives the order.
   const col =
-    f.sort === "doc_name"
-      ? documents.doc_name
-      : f.sort === "category"
-        ? documents.category
-        : f.sort === "expiry_date"
-          ? documents.expiry_date
-          : f.sort === "confidence"
-            ? documents.confidence
-            : documents.document_date;
+    f.sort === "doc_type"
+      ? sql`COALESCE(${documents.doc_type}[1], '')`
+      : f.sort === "owner"
+        ? sql`COALESCE(${documents.owner}[1], '')`
+        : f.sort === "doc_name"
+          ? documents.doc_name
+          : f.sort === "category"
+            ? documents.category
+            : f.sort === "expiry_date"
+              ? documents.expiry_date
+              : f.sort === "confidence"
+                ? documents.confidence
+                : documents.document_date;
   const primary = f.dir === "asc" ? asc(col) : desc(col);
-  // Secondary tiebreaker by id keeps pagination stable.
   return [primary, desc(documents.id)];
 }
 

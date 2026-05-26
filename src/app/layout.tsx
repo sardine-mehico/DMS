@@ -1,17 +1,12 @@
 import type { Metadata } from "next";
-import { Noto_Sans, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const notoSans = Noto_Sans({
-  subsets: ["latin"],
+const notoSans = localFont({
+  src: "../../public/fonts/NotoSans-Variable.woff2",
   display: "swap",
   variable: "--font-sans",
-  axes: ["wdth"],
-});
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-mono",
+  weight: "100 900",
 });
 
 export const metadata: Metadata = {
@@ -22,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${notoSans.variable} ${mono.variable}`}>
+    <html lang="en" className={notoSans.variable}>
       <body>{children}</body>
     </html>
   );
