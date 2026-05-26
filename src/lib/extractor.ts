@@ -1,13 +1,14 @@
 import { eq, desc } from "drizzle-orm";
 import { db } from "./db/client";
-import { extractionRules } from "./db/schema";
-import { extractWithGemini } from "./gemini";
-import { extractWithFallback } from "./fallback";
-import { getSettings, getTaxonomy, type DecryptedSettings, type Taxonomy } from "./settings";
+import { extractionRules, settings as settingsTable } from "./db/schema";
+import { listEnabledChain, type DecryptedAIConfig } from "./ai/configs";
+import { runExtraction } from "./ai/extract";
+import { getTaxonomy } from "./settings";
 import { logger } from "./logger";
 import type { ExtractedFields, ExtractionResult } from "@/types";
 
 const RULE_LIMIT = 50;
+const LOW_CONFIDENCE_THRESHOLD = 0.6;
 
 async function loadActiveRules(): Promise<string[]> {
   const rows = await db
@@ -19,6 +20,23 @@ async function loadActiveRules(): Promise<string[]> {
   return rows.map((r) => r.prose);
 }
 
+async function loadLessons(): Promise<string | null> {
+  const row = (await db.select({ d: settingsTable.lessons_digest }).from(settingsTable).where(eq(settingsTable.id, 1)))[0];
+  return row?.d ?? null;
+}
+
+// Per-process map of config_id -> last call timestamp. Used for the soft
+// per-config RPM delay (sleep 60000/rpm ms between successive calls).
+const lastCallAt = new Map<number, number>();
+
+async function softThrottle(config: DecryptedAIConfig): Promise<void> {
+  const minGapMs = Math.max(0, Math.floor(60_000 / Math.max(1, config.rpm)));
+  const last = lastCallAt.get(config.id) ?? 0;
+  const wait = last + minGapMs - Date.now();
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  lastCallAt.set(config.id, Date.now());
+}
+
 export function classifyError(err: unknown): string | null {
   if (!err) return null;
   const e = err as { status?: number; response?: { status?: number }; code?: string; message?: string };
@@ -26,78 +44,58 @@ export function classifyError(err: unknown): string | null {
   if (status === 429) return "rate_limit";
   if (typeof status === "number" && status >= 500) return "server_error";
   if (e.code === "ETIMEDOUT" || e.message?.toLowerCase().includes("timeout")) return "timeout";
-  const m = e.message ?? "";
-  if (m.includes("SAFETY") || /blocked/i.test(m)) return "safety_block";
+  if (e.message?.includes("SAFETY") || /blocked/i.test(e.message ?? "")) return "safety_block";
   return null;
 }
 
-export async function extract(
-  buffer: Buffer,
-  mimeType: string,
-): Promise<ExtractionResult> {
-  const settings = await getSettings();
+// Walks the enabled ai_configs chain (primary first, then sort_order). For
+// each config: soft-throttle, run, and fall through to the next on error
+// or low confidence. Returns the first acceptable result.
+export async function extract(buffer: Buffer, mimeType: string): Promise<ExtractionResult> {
+  const chain = await listEnabledChain();
+  if (chain.length === 0) {
+    throw new Error("No enabled AI configs with API keys. Configure one in Settings → AI Setup.");
+  }
+
   const taxonomy = await getTaxonomy();
   const rules = await loadActiveRules();
-  const lessons = (settings as DecryptedSettings & { lessons_digest?: string | null })
-    .lessons_digest ?? null;
-  const geminiKey = settings.primary_api_key;
-  if (!geminiKey) throw new Error("No Gemini API key configured");
+  const lessons = await loadLessons();
 
-  try {
-    const data = await extractWithGemini(
-      geminiKey,
-      settings.primary_model ?? "gemini-2.5-flash-lite",
-      buffer,
-      mimeType,
-      taxonomy,
-      rules,
-      lessons,
-    );
+  let lastError: unknown = null;
+  for (const config of chain) {
+    try {
+      await softThrottle(config);
+      const data = await runExtraction({
+        baseURL: config.api_base_url,
+        apiKey: config.api_key!,
+        model: config.model,
+        buffer,
+        mimeType,
+        taxonomy,
+        rules,
+        lessons,
+      });
 
-    if (
-      settings.fallback_enabled &&
-      (settings.fallback_trigger_on ?? []).includes("low_confidence") &&
-      data.confidence < 0.6
-    ) {
+      if (data.confidence < LOW_CONFIDENCE_THRESHOLD && config !== chain[chain.length - 1]) {
+        logger.warn(
+          { config: config.name, confidence: data.confidence },
+          "Low confidence — trying next config in chain",
+        );
+        lastError = new Error(`low_confidence (${data.confidence})`);
+        continue;
+      }
+
+      return { data: data as ExtractedFields, provider: config.name, model: config.model };
+    } catch (err) {
+      lastError = err;
       logger.warn(
-        { confidence: data.confidence },
-        "Low confidence — escalating to fallback",
+        { config: config.name, err: (err as Error).message, trigger: classifyError(err) ?? "error" },
+        "Config failed — trying next in chain",
       );
-      return await runFallback(settings, buffer, mimeType, taxonomy, rules, lessons);
     }
-    return { data, provider: "gemini", model: settings.primary_model ?? "" };
-  } catch (err) {
-    if (!settings.fallback_enabled) throw err;
-    const trigger = classifyError(err);
-    if (!trigger || !(settings.fallback_trigger_on ?? []).includes(trigger)) throw err;
-    logger.warn(
-      { err: (err as Error).message, trigger },
-      "Gemini failed — falling back",
-    );
-    return await runFallback(settings, buffer, mimeType, taxonomy, rules, lessons);
   }
-}
 
-async function runFallback(
-  settings: DecryptedSettings,
-  buffer: Buffer,
-  mimeType: string,
-  taxonomy: Taxonomy,
-  rules: string[],
-  lessons: string | null,
-): Promise<ExtractionResult> {
-  const fbKey = settings.fallback_api_key;
-  if (!fbKey)
-    throw new Error("Fallback enabled but no API key configured");
-  const data: ExtractedFields = await extractWithFallback(
-    settings.fallback_base_url ?? "https://openrouter.ai/api/v1",
-    fbKey,
-    settings.fallback_model ?? "anthropic/claude-3.5-sonnet",
-    buffer,
-    mimeType,
-    taxonomy,
-    rules,
-    lessons,
+  throw new Error(
+    `All ${chain.length} AI config(s) failed. Last error: ${(lastError as Error)?.message ?? "unknown"}`,
   );
-  return { data, provider: "fallback", model: settings.fallback_model ?? "" };
 }

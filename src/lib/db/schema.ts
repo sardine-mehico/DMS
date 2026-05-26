@@ -109,19 +109,7 @@ export const settings = pgTable("settings", {
   smtp_from_name: text("smtp_from_name").default("DMS"),
   smtp_reply_to: text("smtp_reply_to"),
 
-  primary_provider: text("primary_provider").default("gemini"),
-  primary_model: text("primary_model").default("gemini-2.5-flash-lite"),
-  primary_api_key_encrypted: text("primary_api_key_encrypted"),
-
-  fallback_enabled: boolean("fallback_enabled").default(false),
-  fallback_base_url: text("fallback_base_url").default(
-    "https://openrouter.ai/api/v1",
-  ),
-  fallback_api_key_encrypted: text("fallback_api_key_encrypted"),
-  fallback_model: text("fallback_model").default("anthropic/claude-3.5-sonnet"),
-  fallback_trigger_on: text("fallback_trigger_on")
-    .array()
-    .default(sql`'{rate_limit,server_error,timeout}'::text[]`),
+  rule_min_cluster_size: integer("rule_min_cluster_size").notNull().default(3),
 
   default_reminder_days: integer("default_reminder_days")
     .array()
@@ -165,6 +153,20 @@ export const telegramOverrides = pgTable("telegram_overrides", {
   created_at: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const aiConfigs = pgTable("ai_configs", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  model: text("model").notNull(),
+  api_base_url: text("api_base_url").notNull(),
+  api_key_encrypted: text("api_key_encrypted"),
+  rpm: integer("rpm").notNull().default(15),
+  enabled: boolean("enabled").notNull().default(true),
+  is_primary: boolean("is_primary").notNull().default(false),
+  sort_order: integer("sort_order").notNull().default(0),
+  created_at: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updated_at: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const extractionCorrections = pgTable("extraction_corrections", {
   id: serial("id").primaryKey(),
   document_id: integer("document_id")
@@ -192,3 +194,5 @@ export type ExtractionCorrection = typeof extractionCorrections.$inferSelect;
 export type ExtractionCorrectionInsert = typeof extractionCorrections.$inferInsert;
 export type TelegramOverride = typeof telegramOverrides.$inferSelect;
 export type TelegramOverrideInsert = typeof telegramOverrides.$inferInsert;
+export type AIConfig = typeof aiConfigs.$inferSelect;
+export type AIConfigInsert = typeof aiConfigs.$inferInsert;

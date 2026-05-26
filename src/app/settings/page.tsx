@@ -2,8 +2,10 @@ import { desc } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { documents } from "@/lib/db/schema";
 import { getSettings, getTaxonomy } from "@/lib/settings";
+import { listConfigs } from "@/lib/ai/configs";
 import { AppShell } from "@/components/AppShell";
 import { SettingsForm, type SettingsView } from "@/components/Settings/SettingsForm";
+import type { AIConfigView } from "@/components/Settings/AISetup";
 import { statusOf } from "@/lib/domain/helpers";
 
 export const dynamic = "force-dynamic";
@@ -34,14 +36,7 @@ export default async function SettingsPage() {
     smtp_from_email: s.smtp_from_email,
     smtp_from_name: s.smtp_from_name,
     smtp_reply_to: s.smtp_reply_to,
-    primary_provider: s.primary_provider,
-    primary_model: s.primary_model,
-    primary_api_key_set: Boolean(s.primary_api_key),
-    fallback_enabled: s.fallback_enabled,
-    fallback_base_url: s.fallback_base_url,
-    fallback_api_key_set: Boolean(s.fallback_api_key),
-    fallback_model: s.fallback_model,
-    fallback_trigger_on: s.fallback_trigger_on,
+    rule_min_cluster_size: s.rule_min_cluster_size,
     default_reminder_days: s.default_reminder_days,
     owner_emails: (s.owner_emails ?? {}) as Record<string, string>,
     expiring_window_days: s.expiring_window_days,
@@ -54,6 +49,19 @@ export default async function SettingsPage() {
     categories: tax.categories,
   };
 
+  const configRows = await listConfigs();
+  const aiConfigs: AIConfigView[] = configRows.map((c) => ({
+    id: c.id,
+    name: c.name,
+    model: c.model,
+    api_base_url: c.api_base_url,
+    api_key_set: c.api_key_set,
+    rpm: c.rpm,
+    enabled: c.enabled,
+    is_primary: c.is_primary,
+    sort_order: c.sort_order,
+  }));
+
   return (
     <AppShell stats={stats}>
       <div className="flex-1 overflow-y-auto fade-in">
@@ -63,7 +71,7 @@ export default async function SettingsPage() {
           </p>
         </header>
         <div className="px-4 md:px-8 py-6">
-          <SettingsForm initial={view} />
+          <SettingsForm initial={view} aiConfigs={aiConfigs} />
         </div>
       </div>
     </AppShell>

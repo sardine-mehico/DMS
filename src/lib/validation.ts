@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { FALLBACK_TRIGGERS } from "./domain/constants";
 
 const isoDateString = z
   .string()
@@ -39,18 +38,7 @@ export const SettingsPatchSchema = z.object({
   smtp_from_name: z.string().nullable().optional(),
   smtp_reply_to: z.string().email().or(z.literal("")).nullable().optional(),
 
-  primary_provider: z.string().nullable().optional(),
-  primary_model: z.string().nullable().optional(),
-  primary_api_key: z.string().nullable().optional(),
-
-  fallback_enabled: z.boolean().nullable().optional(),
-  fallback_base_url: z.string().url().or(z.literal("")).nullable().optional(),
-  fallback_api_key: z.string().nullable().optional(),
-  fallback_model: z.string().nullable().optional(),
-  fallback_trigger_on: z
-    .array(z.enum(FALLBACK_TRIGGERS as unknown as [string, ...string[]]))
-    .nullable()
-    .optional(),
+  rule_min_cluster_size: z.number().int().min(1).max(50).nullable().optional(),
 
   default_reminder_days: z.array(z.number().int().min(0).max(3650)).nullable().optional(),
   owner_emails: z.record(z.string(), emailOrEmpty).nullable().optional(),
@@ -71,3 +59,15 @@ export type SettingsPatch = z.infer<typeof SettingsPatchSchema>;
 export const TestEmailSchema = z.object({
   to: z.string().email(),
 });
+
+export const AIConfigPatchSchema = z.object({
+  id: z.number().int().positive().optional(),
+  name: z.string().min(1).max(120),
+  model: z.string().min(1).max(120),
+  api_base_url: z.string().url(),
+  api_key: z.string().nullable().optional(),
+  rpm: z.number().int().min(1).max(10000).default(15),
+  enabled: z.boolean().default(true),
+});
+
+export type AIConfigPatch = z.infer<typeof AIConfigPatchSchema>;

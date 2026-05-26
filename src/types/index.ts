@@ -11,7 +11,7 @@ export interface ListStats {
 
 export interface ExtractionResult {
   data: ExtractedFields;
-  provider: "gemini" | "fallback";
+  provider: string; // ai_configs.name of the config that produced this result
   model: string;
 }
 

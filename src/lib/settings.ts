@@ -4,15 +4,8 @@ import { settings, type Settings, type SettingsInsert } from "./db/schema";
 import { decrypt, encrypt } from "./crypto";
 import type { SettingsPatch } from "./validation";
 
-export type DecryptedSettings = Omit<
-  Settings,
-  | "smtp_password_encrypted"
-  | "primary_api_key_encrypted"
-  | "fallback_api_key_encrypted"
-> & {
+export type DecryptedSettings = Omit<Settings, "smtp_password_encrypted"> & {
   smtp_password: string | null;
-  primary_api_key: string | null;
-  fallback_api_key: string | null;
 };
 
 export async function getSettings(): Promise<DecryptedSettings> {
@@ -27,11 +20,6 @@ export async function getSettings(): Promise<DecryptedSettings> {
   return {
     ...row,
     smtp_password: safeDecrypt(row.smtp_password_encrypted),
-    primary_api_key:
-      safeDecrypt(row.primary_api_key_encrypted) ??
-      process.env.GEMINI_API_KEY ??
-      null,
-    fallback_api_key: safeDecrypt(row.fallback_api_key_encrypted),
   };
 }
 
@@ -60,27 +48,8 @@ export async function saveSettings(patch: SettingsPatch): Promise<void> {
   if (patch.smtp_from_name !== undefined) upd.smtp_from_name = patch.smtp_from_name;
   if (patch.smtp_reply_to !== undefined) upd.smtp_reply_to = patch.smtp_reply_to;
 
-  if (patch.primary_provider !== undefined) upd.primary_provider = patch.primary_provider;
-  if (patch.primary_model !== undefined) upd.primary_model = patch.primary_model;
-  if (patch.primary_api_key !== undefined) {
-    upd.primary_api_key_encrypted = patch.primary_api_key
-      ? encrypt(patch.primary_api_key)
-      : null;
-  }
-
-  if (patch.fallback_enabled !== undefined)
-    upd.fallback_enabled = patch.fallback_enabled ?? undefined;
-  if (patch.fallback_base_url !== undefined)
-    upd.fallback_base_url = patch.fallback_base_url ?? undefined;
-  if (patch.fallback_api_key !== undefined) {
-    upd.fallback_api_key_encrypted = patch.fallback_api_key
-      ? encrypt(patch.fallback_api_key)
-      : null;
-  }
-  if (patch.fallback_model !== undefined)
-    upd.fallback_model = patch.fallback_model ?? undefined;
-  if (patch.fallback_trigger_on !== undefined)
-    upd.fallback_trigger_on = patch.fallback_trigger_on ?? undefined;
+  if (patch.rule_min_cluster_size !== undefined)
+    upd.rule_min_cluster_size = patch.rule_min_cluster_size ?? undefined;
 
   if (patch.default_reminder_days !== undefined)
     upd.default_reminder_days = patch.default_reminder_days ?? undefined;

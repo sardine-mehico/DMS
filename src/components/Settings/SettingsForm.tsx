@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { FALLBACK_TRIGGERS } from "@/lib/domain/constants";
 import { Icon } from "../ui/Icon";
 import { SettingsCard, Row, Input } from "./Card";
 import { TaxonomyCard } from "./TaxonomyCard";
 import { RulesCard } from "./RulesCard";
+import { AISetup, type AIConfigView } from "./AISetup";
 
 export interface SettingsView {
   smtp_host: string | null;
@@ -16,14 +16,7 @@ export interface SettingsView {
   smtp_from_email: string | null;
   smtp_from_name: string | null;
   smtp_reply_to: string | null;
-  primary_provider: string | null;
-  primary_model: string | null;
-  primary_api_key_set: boolean;
-  fallback_enabled: boolean | null;
-  fallback_base_url: string | null;
-  fallback_api_key_set: boolean;
-  fallback_model: string | null;
-  fallback_trigger_on: string[] | null;
+  rule_min_cluster_size: number | null;
   default_reminder_days: number[] | null;
   owner_emails: Record<string, string> | null;
   expiring_window_days: number | null;
@@ -36,22 +29,20 @@ export interface SettingsView {
   categories: Record<string, string[]>;
 }
 
-const GEMINI_MODELS = [
-  "gemini-2.5-flash-lite",
-  "gemini-2.5-flash",
-  "gemini-3-flash",
-];
-
-export function SettingsForm({ initial }: { initial: SettingsView }) {
+export function SettingsForm({
+  initial,
+  aiConfigs,
+}: {
+  initial: SettingsView;
+  aiConfigs: AIConfigView[];
+}) {
   const [s, setS] = useState<SettingsView>({
     ...initial,
     owner_emails: initial.owner_emails ?? {},
-    fallback_trigger_on: initial.fallback_trigger_on ?? [],
     default_reminder_days: initial.default_reminder_days ?? [60, 14],
+    rule_min_cluster_size: initial.rule_min_cluster_size ?? 3,
   });
   const [smtpPassword, setSmtpPassword] = useState("");
-  const [primaryApiKey, setPrimaryApiKey] = useState("");
-  const [fallbackApiKey, setFallbackApiKey] = useState("");
   const [testEmailTo, setTestEmailTo] = useState("");
   const [testEmailStatus, setTestEmailStatus] = useState<string | null>(null);
   const [scanStatus, setScanStatus] = useState<string | null>(null);
@@ -68,13 +59,7 @@ export function SettingsForm({ initial }: { initial: SettingsView }) {
     }));
 
   const onSave = (
-    section:
-      | "smtp"
-      | "primary"
-      | "fallback"
-      | "reminders"
-      | "pipeline"
-      | "taxonomy",
+    section: "smtp" | "reminders" | "pipeline" | "taxonomy",
   ) => {
     let patch: Record<string, unknown> = {};
     switch (section) {
@@ -89,22 +74,6 @@ export function SettingsForm({ initial }: { initial: SettingsView }) {
           smtp_reply_to: s.smtp_reply_to,
         };
         if (smtpPassword) patch.smtp_password = smtpPassword;
-        break;
-      case "primary":
-        patch = {
-          primary_provider: s.primary_provider,
-          primary_model: s.primary_model,
-        };
-        if (primaryApiKey) patch.primary_api_key = primaryApiKey;
-        break;
-      case "fallback":
-        patch = {
-          fallback_enabled: s.fallback_enabled,
-          fallback_base_url: s.fallback_base_url,
-          fallback_model: s.fallback_model,
-          fallback_trigger_on: s.fallback_trigger_on,
-        };
-        if (fallbackApiKey) patch.fallback_api_key = fallbackApiKey;
         break;
       case "reminders":
         patch = {
@@ -139,8 +108,6 @@ export function SettingsForm({ initial }: { initial: SettingsView }) {
       if (res.ok) {
         setToast(`${section} saved`);
         if (section === "smtp") setSmtpPassword("");
-        if (section === "primary") setPrimaryApiKey("");
-        if (section === "fallback") setFallbackApiKey("");
       } else {
         const j = await res.json().catch(() => ({}));
         setToast(`Error: ${JSON.stringify(j.error ?? "unknown")}`);
@@ -186,8 +153,7 @@ export function SettingsForm({ initial }: { initial: SettingsView }) {
 
   const tabs = [
     { id: "smtp", label: "SMTP / Email", icon: "mail" as const },
-    { id: "primary", label: "Primary AI", icon: "brain" as const },
-    { id: "fallback", label: "Fallback AI", icon: "cloud" as const },
+    { id: "ai", label: "AI Setup", icon: "brain" as const },
     { id: "reminders", label: "Reminder defaults", icon: "bell" as const },
     { id: "pipeline", label: "Pipeline", icon: "cog" as const },
     { id: "taxonomy", label: "Taxonomy", icon: "archive" as const },
@@ -354,154 +320,11 @@ export function SettingsForm({ initial }: { initial: SettingsView }) {
       </SettingsCard>
       )}
 
-      {activeTab === "primary" && (
-        <SettingsCard
-        icon="brain"
-        eyebrow="Section 2"
-        title="Primary AI provider"
-        subtitle="Gemini extracts structured data from each document."
-        footer={
-          <button
-            type="button"
-            onClick={() => onSave("primary")}
-            disabled={pending}
-            className="btn-primary px-4 py-2 rounded-md text-[13px]"
-          >
-            Save
-          </button>
-        }
-      >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Row label="Provider">
-            <select
-              data-testid="primary_provider"
-              className="tt-input rounded-md px-3 py-2 text-[13px] w-full"
-              value={s.primary_provider ?? "gemini"}
-              onChange={(e) => update("primary_provider", e.target.value)}
-            >
-              <option value="gemini">Gemini</option>
-            </select>
-          </Row>
-          <Row label="Model">
-            <select
-              data-testid="primary_model"
-              className="tt-input rounded-md px-3 py-2 text-[13px] w-full"
-              value={s.primary_model ?? GEMINI_MODELS[0]}
-              onChange={(e) => update("primary_model", e.target.value)}
-            >
-              {GEMINI_MODELS.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
-          </Row>
-          <Row
-            label="API key"
-            hint={
-              s.primary_api_key_set
-                ? "Key set. Leave blank to keep, or enter new to replace."
-                : "Not set. Or use GEMINI_API_KEY env var."
-            }
-          >
-            <Input
-              data-testid="primary_api_key"
-              type="password"
-              value={primaryApiKey}
-              onChange={(e) => setPrimaryApiKey(e.target.value)}
-              placeholder={s.primary_api_key_set ? "••••••" : "AIza…"}
-            />
-          </Row>
-        </div>
-      </SettingsCard>
-      )}
-
-      {activeTab === "fallback" && (
-        <SettingsCard
-        icon="cloud"
-        eyebrow="Section 3"
-        title="Fallback AI provider"
-        subtitle="OpenAI-compatible endpoint used when Gemini fails or returns low confidence."
-        footer={
-          <button
-            type="button"
-            onClick={() => onSave("fallback")}
-            disabled={pending}
-            className="btn-primary px-4 py-2 rounded-md text-[13px]"
-          >
-            Save
-          </button>
-        }
-      >
-        <Row label="Enable fallback">
-          <label className="inline-flex items-center gap-2 text-[13px]">
-            <input
-              data-testid="fallback_enabled"
-              type="checkbox"
-              checked={s.fallback_enabled ?? false}
-              onChange={(e) => update("fallback_enabled", e.target.checked)}
-            />
-            On
-          </label>
-        </Row>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Row label="Base URL">
-            <Input
-              data-testid="fallback_base_url"
-              value={s.fallback_base_url ?? ""}
-              onChange={(e) => update("fallback_base_url", e.target.value || null)}
-              placeholder="https://openrouter.ai/api/v1"
-            />
-          </Row>
-          <Row label="Model">
-            <Input
-              data-testid="fallback_model"
-              value={s.fallback_model ?? ""}
-              onChange={(e) => update("fallback_model", e.target.value || null)}
-              placeholder="anthropic/claude-3.5-sonnet"
-            />
-          </Row>
-          <Row
-            label="API key"
-            hint={s.fallback_api_key_set ? "Set." : "Not set."}
-          >
-            <Input
-              data-testid="fallback_api_key"
-              type="password"
-              value={fallbackApiKey}
-              onChange={(e) => setFallbackApiKey(e.target.value)}
-              placeholder={s.fallback_api_key_set ? "••••••" : "sk-…"}
-            />
-          </Row>
-        </div>
-        <Row label="Trigger on">
-          <div className="flex flex-wrap gap-2 mt-1">
-            {FALLBACK_TRIGGERS.map((t) => {
-              const sel = (s.fallback_trigger_on ?? []).includes(t);
-              return (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => {
-                    const cur = s.fallback_trigger_on ?? [];
-                    update(
-                      "fallback_trigger_on",
-                      sel ? cur.filter((x) => x !== t) : [...cur, t],
-                    );
-                  }}
-                  className={`px-2.5 py-1 rounded-full text-[12px] border ${
-                    sel
-                      ? "bg-[var(--primary)] text-white border-[var(--primary)]"
-                      : "bg-white text-[var(--ink-2)] border-[var(--border-2)]"
-                  }`}
-                >
-                  {t}
-                </button>
-              );
-            })}
-          </div>
-        </Row>
-      </SettingsCard>
+      {activeTab === "ai" && (
+        <AISetup
+          initial={aiConfigs}
+          ruleMinClusterSize={s.rule_min_cluster_size ?? 3}
+        />
       )}
 
       {activeTab === "reminders" && (

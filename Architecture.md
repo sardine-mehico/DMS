@@ -22,8 +22,7 @@ All non-tailscale containers connect via the default `dms` Docker bridge network
 Read from `/opt/stacks/dms/.env` (production) or the project `.env` (dev). All optional unless flagged:
 
 - `POSTGRES_PASSWORD` (required) — DB password.
-- `APP_ENCRYPTION_KEY` (required) — 32-byte hex. AES-256-GCM key encrypting SMTP password + AI API keys in `settings`.
-- `GEMINI_API_KEY` (optional fallback to DB-stored value).
+- `APP_ENCRYPTION_KEY` (required) — 32-byte hex. AES-256-GCM key encrypting SMTP password + per-config AI keys in `ai_configs`.
 - `GOOGLE_SERVICE_ACCOUNT_JSON` (single line) — only needed when Drive integration is in use.
 - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USER_IDS` (comma-sep).
 - `TS_AUTHKEY` — only for production with `--profile prod-tailscale`.
@@ -71,7 +70,8 @@ docker/Dockerfile             multi-stage build (deps → builder → runner)
 docker/docker-compose.yml     db, web, worker, tailscale (profile)
 src/app/                      Next.js routes
 src/components/               UI
-src/lib/                      DB, Drive, Gemini, fallback, extractor, email, settings, crypto
+src/lib/                      DB, Drive, ai (configs+extract+prompt), extractor, email, settings, crypto, qa
+src/lib/ai/                   ai_configs CRUD + generic OpenAI-compat extraction call
 src/worker/                   cron jobs + telegram bot
 drizzle/                      Hand-rolled migration (0000_init.sql)
 scripts/migrate.ts            Runs drizzle migrator

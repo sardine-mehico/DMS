@@ -68,7 +68,12 @@ The inbox is a filter on `documents.reviewed_at IS NULL`, not a separate table. 
 
 ### Extraction rules
 
-Plain-English rules in `extraction_rules` are injected into the Gemini system prompt at extract time (top 50 active rules + a single rolling `settings.lessons_digest` summary). Rules are CRUD'd under Settings → Section 7 ("Extraction rules"). AI-proposed rules land with `status='pending'` and require user approval (Approve → `active`, Reject → `rejected`) before they affect future extractions. The "Synthesize from corrections" button under Settings runs the `synthesizeRules` job: it feeds unsynthesized correction diffs to Gemini, inserts up to 10 new pending rules, and refreshes the lessons digest.
+Plain-English rules in `extraction_rules` are injected into the system prompt of every extraction call (top 50 active rules + a single rolling `settings.lessons_digest` summary). Rules are CRUD'd under Settings → Rules tab. AI-proposed rules land with `status='pending'` and require user approval (Approve → `active`, Reject → `rejected`) before they affect future extractions. The "Synthesize from corrections" button runs `synthesizeRules`, which:
+
+1. Reads the next batch of up to 50 unsynthesized `extraction_corrections`.
+2. Buckets each correction by `(field_changed, normalised user value)`. Buckets smaller than `settings.rule_min_cluster_size` (default 3) are skipped; their corrections stay unsynthesised and can join a future cluster.
+3. Sends only the corrections from eligible clusters to the **primary** AI config (`listEnabledChain()[0]`), asks for up to 10 generalised rules + a fresh 150-word `lessons_digest`. Returns `json_object`.
+4. Inserts new rules as `status='pending'`, marks the consumed correction rows `synthesized_at = NOW()`, and writes the digest into `settings.lessons_digest`.
 
 ### Status / colour invariants
 
@@ -78,15 +83,31 @@ Plain-English rules in `extraction_rules` are injected into the Gemini system pr
 
 ## Settings
 
-Single-row table. Settings page has 5 cards:
+Single-row `settings` table + a separate `ai_configs` table. Settings page tabs:
 
 1. **SMTP / Email** — host, port, secure, user, password (encrypted at rest), from email, from name, reply-to. "Send test email" button sends a one-line message to a chosen address.
-2. **Primary AI provider** — Gemini only. Model dropdown (`gemini-2.5-flash-lite` / `gemini-2.5-flash` / `gemini-3-flash`). API key (encrypted).
-3. **Fallback AI provider** — OpenAI-compatible. Enable toggle, base URL (defaults OpenRouter), model, API key, trigger checkboxes (`rate_limit`, `server_error`, `timeout`, `safety_block`, `low_confidence`).
-4. **Reminder defaults** — `default_reminder_days`, **owner_emails** (one input per OWNER constant), expiring window, timezone.
-5. **Pipeline** — Drive Inbox folder ID, Drive Processed folder ID, scan cron expression, "Run scan now" button.
+2. **AI Setup** — ordered list of OpenAI-compatible providers. See [AI Setup](#ai-setup) below.
+3. **Reminder defaults** — `default_reminder_days`, **owner_emails** (one input per OWNER constant), expiring window, timezone.
+4. **Pipeline** — Drive Inbox folder ID, Drive Processed folder ID, scan cron expression, "Run scan now" button.
+5. **Taxonomy / Rules / Telegram** — existing cards, unchanged.
 
 Each card has its own Save button — saves only that card's fields.
+
+### AI Setup
+
+Replaces the old single-primary / single-fallback pair with an ordered list of `ai_configs` rows. Each row is one OpenAI-compatible provider (Gemini via `…/v1beta/openai/`, OpenRouter, llm7.io, Ollama, ai21, Alibaba DashScope, etc.). Per row:
+
+- **Enable toggle** — pulled from the chain when off; `DISABLED` badge shown.
+- **Name, Model, API Base URL, API Key, Requests-per-minute** — model is the provider-specific id string; rpm enforces a soft delay (`60000/rpm` ms between successive calls to *that* config) — see `softThrottle` in [src/lib/extractor.ts](src/lib/extractor.ts).
+- **Up / Down arrows** — re-order within the chain (changes `sort_order`).
+- **Set Primary** — promotes this row to `is_primary = true`; the previous primary becomes a regular chain member. Exactly one primary is enforced via a partial unique index `ai_configs_one_primary`.
+- **Trash** — deletes the row. If the deleted row was primary, the next enabled row inherits primary.
+- **Test** — `POST /api/ai-configs/test` issues a 1-token `json_object` chat request to verify the endpoint + key + model, reports latency or error.
+- **Save** — `PATCH /api/ai-configs/:id`. API key field is write-only; leave blank to keep the existing encrypted key.
+
+Below the card stack: **+ Add AI Configuration** (dashed card that expands an inline draft form), and a **Rule drafting** card with `Minimum cluster size to draft a rule (1–50)` — wired to `settings.rule_min_cluster_size`, consumed by `synthesizeRules` (see below).
+
+The chain is loaded by `listEnabledChain()` in [src/lib/ai/configs.ts](src/lib/ai/configs.ts), ordered `(is_primary DESC, sort_order ASC, id ASC)`, filtering out rows that are disabled or have no API key.
 
 ---
 
@@ -123,10 +144,14 @@ Each card has its own Save button — saves only that card's fields.
 
 `extract()` in [src/lib/extractor.ts](src/lib/extractor.ts):
 
-1. Call Gemini with `responseSchema` (native PDF supported).
-2. If `data.confidence < 0.6` and `'low_confidence'` is in `settings.fallback_trigger_on` → escalate to fallback.
-3. On Gemini error, classify (`rate_limit | server_error | timeout | safety_block | null`). If a matching trigger is enabled, run fallback. Otherwise rethrow.
-4. Fallback uses OpenAI-compatible chat completions with `response_format: json_object`. PDFs are converted to PNGs first (`pdf-to-png-converter`).
+1. Load `listEnabledChain()` — `ai_configs` rows where `enabled = true` AND a key is stored, ordered `(is_primary DESC, sort_order ASC)`. If empty, throw — user must configure at least one entry in Settings → AI Setup.
+2. For each config in order:
+   - **Soft-throttle**: `await sleep(max(0, lastCallAt[id] + 60000/rpm - now))` then stamp `lastCallAt[id]`.
+   - **Call** `runExtraction()` (single OpenAI-compatible chat completion with `response_format: json_object` and image content blocks). PDFs are rasterised to PNGs via `pdf-to-png-converter` before sending; image mime types are inlined as base64; other mime types are sent as text (truncated to 200 KB).
+   - **Low-confidence gate**: if `data.confidence < 0.6` and this is not the last config in the chain, fall through to the next config.
+   - **Error gate**: any thrown error is logged with `classifyError()` (`rate_limit | server_error | timeout | safety_block | error`) and the chain advances.
+3. Return the first acceptable result, stamping the row's `extraction_provider` with the config's `name`.
+4. If every config fails, throw with the last error message.
 
 Test coverage: see `tests/extractor.test.ts` for `classifyError`, `tests/reminders.test.ts` for `decideReminder`.
 
