@@ -1,4 +1,17 @@
-import { and, asc, desc, eq, gte, ilike, isNull, lte, or, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  arrayOverlaps,
+  asc,
+  desc,
+  gte,
+  ilike,
+  inArray,
+  isNull,
+  lte,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db/client";
 import { documents } from "@/lib/db/schema";
@@ -31,15 +44,13 @@ function buildWhere(f: ListFilters): SQL | undefined {
     if (orCond) parts.push(orCond);
   }
 
-  if (f.type.length) {
-    parts.push(sql`${documents.doc_type} && ${f.type}::text[]`);
-  }
-  if (f.owner.length) {
-    parts.push(sql`${documents.owner} && ${f.owner}::text[]`);
-  }
-  if (f.cat.length) {
-    parts.push(sql`${documents.category} = ANY(${f.cat}::text[])`);
-  }
+  // text[] columns: arrayOverlaps emits each value as its own parameter inside
+  // ARRAY[$1,$2,...]::text[] — avoids postgres-js unwrapping a 1-element JS
+  // array into a scalar (which the original `::text[]` cast tripped over).
+  if (f.type.length) parts.push(arrayOverlaps(documents.doc_type, f.type));
+  if (f.owner.length) parts.push(arrayOverlaps(documents.owner, f.owner));
+  // category is a scalar text column with a multi-select filter -> IN (...).
+  if (f.cat.length) parts.push(inArray(documents.category, f.cat));
 
   if (f.status === "none") {
     parts.push(isNull(documents.expiry_date));
